@@ -11,13 +11,28 @@ android {
         applicationId = "com.freeflow.voiceime"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.5.3"
-        buildConfigField("String", "BUILD_STAMP", "\"1.5.3 (2026-12-18)\"")
+        versionCode = 10
+        versionName = "2.0.0"
+        buildConfigField("String", "BUILD_STAMP", "\"2.0.0 (2026-12-18)\"")
+        ndk {
+            // Only 64-bit ARM: every phone sold in India since 2018.
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    androidResources {
+        // Keep the model mmap-able instead of compressed.
+        noCompress += listOf("ort")
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     buildTypes {
@@ -38,4 +53,6 @@ android {
 }
 
 dependencies {
+    // On-device speech recognition. Apache-2.0, ships prebuilt native libraries.
+    implementation(files("libs/sherpa-onnx.aar"))
 }

@@ -52,6 +52,7 @@ class OverlayService : Service(), RecognitionListener {
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    private val recorder = AudioRecorder()
 
     private var windowManager: WindowManager? = null
     private var root: View? = null
@@ -100,6 +101,7 @@ class OverlayService : Service(), RecognitionListener {
         recognizer?.cancel()
         recognizer?.destroy()
         recognizer = null
+        recorder.cancel()
         muteSystemSounds(false)
         root?.let { runCatching { windowManager?.removeView(it) } }
         root = null
@@ -253,10 +255,6 @@ class OverlayService : Service(), RecognitionListener {
     }
 
     private fun startDictation() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            showStatus(getString(R.string.err_no_recognizer), 5000)
-            return
-        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             showStatus(getString(R.string.err_need_mic), 5000)
             return
@@ -265,16 +263,67 @@ class OverlayService : Service(), RecognitionListener {
         restarts = 0
         userStopped = false
         sessionActive = true
-
-        // Read the field once, so the preview can be rebuilt from a known base.
         baseText = FreeFlowAccessibilityService.focusedText()
-        liveInField = baseText != null && Prefs.liveInField(this)
 
+        if (Prefs.engine(this) == Prefs.ENGINE_DEVICE) {
+            // The bundled model transcribes the whole utterance at the end, so
+            // there is no running preview to write into the field.
+            liveInField = false
+            startDeviceSession()
+            return
+        }
+
+        liveInField = baseText != null && Prefs.liveInField(this)
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            sessionActive = false
+            showStatus(getString(R.string.err_no_recognizer), 5000)
+            return
+        }
         muteSystemSounds(true)
         listening = true
         updateMic()
         showStatus(getString(R.string.status_listening))
         launchRecognizer()
+    }
+
+    private fun startDeviceSession() {
+        listening = true
+        updateMic()
+        showStatus(getString(R.string.status_listening))
+        if (!recorder.start()) {
+            listening = false
+            sessionActive = false
+            updateMic()
+            showStatus(getString(R.string.err_audio), 4000)
+        }
+    }
+
+    private fun stopDeviceSession() {
+        listening = false
+        updateMic()
+        sessionActive = false
+        userStopped = false
+        showStatus(getString(R.string.status_transcribing))
+        val samples = recorder.stop()
+        Thread {
+            val text = runCatching { OnDeviceAsr.transcribe(this, samples) }
+                .getOrNull()
+                .orEmpty()
+            handler.post {
+                if (text.isBlank()) {
+                    val failure = OnDeviceAsr.lastFailure
+                    if (failure != null) {
+                        showStatus(getString(R.string.err_model, failure.take(80)), 6000)
+                    } else {
+                        showStatus(getString(R.string.status_nothing), 2500)
+                    }
+                } else {
+                    insertAndReport(text)
+                }
+                baseText = null
+                liveInField = false
+            }
+        }.start()
     }
 
     private fun launchRecognizer() {
@@ -322,6 +371,10 @@ class OverlayService : Service(), RecognitionListener {
     }
 
     private fun stopDictation() {
+        if (Prefs.engine(this) == Prefs.ENGINE_DEVICE) {
+            stopDeviceSession()
+            return
+        }
         userStopped = true
         handler.removeCallbacksAndMessages(null)
         listening = false
@@ -373,8 +426,14 @@ class OverlayService : Service(), RecognitionListener {
             return
         }
 
-        // The preview already put the words in the field; make sure the final
-        // text is exactly what was spoken, then stop touching it.
+        insertAndReport(text)
+
+        baseText = null
+        liveInField = false
+    }
+
+    /** Writes the finished text into the field, preferring the live preview. */
+    private fun insertAndReport(text: String) {
         if (liveInField && FreeFlowAccessibilityService.setFocusedText(composed(text))) {
             showStatus(getString(R.string.status_inserted_short), 1200)
         } else if (FreeFlowAccessibilityService.insertText(text)) {
@@ -382,9 +441,6 @@ class OverlayService : Service(), RecognitionListener {
         } else {
             showStatus(getString(R.string.err_cannot_insert), 4000)
         }
-
-        baseText = null
-        liveInField = false
     }
 
     // ------------------------------------------------------- RecognitionListener

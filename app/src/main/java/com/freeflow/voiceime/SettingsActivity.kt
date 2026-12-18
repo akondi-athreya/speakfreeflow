@@ -30,6 +30,29 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        val engines = listOf(
+            getString(R.string.engine_device) to Prefs.ENGINE_DEVICE,
+            getString(R.string.engine_phone) to Prefs.ENGINE_PHONE
+        )
+        val engineSpinner = findViewById<Spinner>(R.id.engine_spinner)
+        engineSpinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_item, engines.map { it.first }
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        engineSpinner.setSelection(
+            engines.indexOfFirst { it.second == Prefs.engine(this) }.coerceAtLeast(0)
+        )
+        engineSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?, view: View?, position: Int, id: Long
+            ) {
+                Prefs.setEngine(this@SettingsActivity, engines[position].second)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
         val spinner = findViewById<Spinner>(R.id.lang_spinner)
         val labels = languages.map { it.first }
         spinner.adapter = ArrayAdapter(

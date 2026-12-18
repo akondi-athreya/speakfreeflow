@@ -10,12 +10,19 @@ object Prefs {
     private const val KEY_LIVE_PREVIEW = "live_preview"
     private const val KEY_CONTINUOUS = "continuous"
     private const val KEY_LIVE_IN_FIELD = "live_in_field"
+    private const val KEY_ENGINE = "engine"
     private const val KEY_BUBBLE_X = "bubble_x"
     private const val KEY_BUBBLE_Y = "bubble_y"
 
     /** "auto" lets the recogniser pick the language, which is the only way
      *  code-mixed speech (English words inside Telugu) survives. */
     const val LANGUAGE_AUTO = "auto"
+
+    /** Bundled Moonshine model, works offline. */
+    const val ENGINE_DEVICE = "device"
+
+    /** The phone's own speech service. */
+    const val ENGINE_PHONE = "phone"
 
     private fun sp(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -39,6 +46,12 @@ object Prefs {
 
     fun setContinuous(c: Context, value: Boolean) =
         sp(c).edit().putBoolean(KEY_CONTINUOUS, value).apply()
+
+    fun engine(c: Context): String =
+        sp(c).getString(KEY_ENGINE, ENGINE_DEVICE) ?: ENGINE_DEVICE
+
+    fun setEngine(c: Context, value: String) =
+        sp(c).edit().putString(KEY_ENGINE, value).apply()
 
     fun liveInField(c: Context): Boolean = sp(c).getBoolean(KEY_LIVE_IN_FIELD, true)
 
