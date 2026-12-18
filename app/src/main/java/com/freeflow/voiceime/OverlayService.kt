@@ -20,6 +20,7 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.animation.ValueAnimator
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -59,6 +60,8 @@ class OverlayService : Service(), RecognitionListener {
     private var params: WindowManager.LayoutParams? = null
     private var mic: ImageButton? = null
     private var status: TextView? = null
+    private var halo: View? = null
+    private var pulse: ValueAnimator? = null
 
     private var recognizer: SpeechRecognizer? = null
     private var listening = false
@@ -102,6 +105,7 @@ class OverlayService : Service(), RecognitionListener {
         recognizer?.destroy()
         recognizer = null
         recorder.cancel()
+        stopPulse()
         muteSystemSounds(false)
         root?.let { runCatching { windowManager?.removeView(it) } }
         root = null
@@ -178,6 +182,7 @@ class OverlayService : Service(), RecognitionListener {
         root = view
         mic = view.findViewById(R.id.bubble_mic)
         status = view.findViewById(R.id.bubble_status)
+        halo = view.findViewById(R.id.bubble_halo)
 
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -236,6 +241,40 @@ class OverlayService : Service(), RecognitionListener {
 
     private fun updateMic() {
         mic?.setBackgroundResource(if (listening) R.drawable.bg_mic_active else R.drawable.bg_mic)
+        halo?.setBackgroundResource(
+            if (listening) R.drawable.bg_halo_active else R.drawable.bg_halo
+        )
+        if (listening) startPulse() else stopPulse()
+    }
+
+    /** Soft breathing ring while the microphone is open. */
+    private fun startPulse() {
+        if (pulse != null) return
+        val ring = halo ?: return
+        ring.visibility = View.VISIBLE
+        pulse = ValueAnimator.ofFloat(0.72f, 1.0f).apply {
+            duration = 900L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            addUpdateListener { animation ->
+                val scale = animation.animatedValue as Float
+                ring.scaleX = scale
+                ring.scaleY = scale
+                ring.alpha = ((scale - 0.6f) / 0.4f).coerceIn(0.25f, 1f)
+            }
+            start()
+        }
+    }
+
+    private fun stopPulse() {
+        pulse?.cancel()
+        pulse = null
+        halo?.apply {
+            visibility = View.GONE
+            scaleX = 1f
+            scaleY = 1f
+            alpha = 1f
+        }
     }
 
     private fun showStatus(text: String, hideAfterMs: Long = 0L) {
@@ -393,8 +432,12 @@ class OverlayService : Service(), RecognitionListener {
         if (spoken.isEmpty()) spoken.append(piece) else spoken.append(' ').append(piece)
     }
 
-    /** Field text as it should look with [preview] appended to what was there. */
+    /**
+     * What to write into the field. By default this is only our own text, so a
+     * placeholder reported as field contents can never end up in front of it.
+     */
     private fun composed(preview: String): String {
+        if (!Prefs.appendToField(this)) return preview.trim()
         val base = baseText.orEmpty().trimEnd()
         val piece = preview.trim()
         return when {

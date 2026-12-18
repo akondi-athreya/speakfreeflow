@@ -78,6 +78,13 @@
                     android:text="@string/settings_behaviour" />
 
                 <CheckBox
+                    android:id="@+id/check_append"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:text="@string/settings_append" />
+
+                <CheckBox
                     android:id="@+id/check_transliterate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

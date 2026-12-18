@@ -91,6 +91,7 @@
     <string name="settings_auto_space">Add a space after dictated text</string>
     <string name="settings_live_preview">Show words in the field while I speak</string>
     <string name="settings_continuous">Keep listening after each sentence</string>
+    <string name="settings_append">Keep what is already in the box (may repeat a placeholder)</string>
     <string name="settings_transliterate">Write Telugu in Latin letters (ఎలా ఉన్నావు → ela unnavu)</string>
     <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>
     <string name="models_title">Speech models</string>

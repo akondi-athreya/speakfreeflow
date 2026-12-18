@@ -85,6 +85,12 @@ class SettingsActivity : AppCompatActivity() {
             Prefs.setLivePreview(this, checked)
         }
 
+        val append = findViewById<CheckBox>(R.id.check_append)
+        append.isChecked = Prefs.appendToField(this)
+        append.setOnCheckedChangeListener { _, checked ->
+            Prefs.setAppendToField(this, checked)
+        }
+
         val transliterate = findViewById<CheckBox>(R.id.check_transliterate)
         transliterate.isChecked = Prefs.transliterate(this)
         transliterate.setOnCheckedChangeListener { _, checked ->

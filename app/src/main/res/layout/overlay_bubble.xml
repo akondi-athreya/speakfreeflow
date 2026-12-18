@@ -6,33 +6,47 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <ImageButton
-        android:id="@+id/bubble_mic"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:background="@drawable/bg_mic"
-        android:clickable="false"
-        android:contentDescription="@string/mic_description"
-        android:focusable="false"
-        android:padding="16dp"
-        android:elevation="8dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_mic" />
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp">
+
+        <View
+            android:id="@+id/bubble_halo"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:background="@drawable/bg_halo"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/bubble_mic"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_mic"
+            android:clickable="false"
+            android:contentDescription="@string/mic_description"
+            android:elevation="10dp"
+            android:focusable="false"
+            android:padding="15dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mic" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/bubble_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="2dp"
         android:background="@drawable/bg_status"
-        android:maxWidth="220dp"
-        android:maxLines="2"
         android:ellipsize="end"
-        android:paddingLeft="10dp"
-        android:paddingTop="5dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="5dp"
+        android:gravity="center"
+        android:maxWidth="240dp"
+        android:maxLines="2"
+        android:paddingLeft="14dp"
+        android:paddingTop="7dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="7dp"
         android:textColor="#FFFFFF"
-        android:textSize="12sp"
+        android:textSize="12.5sp"
         android:visibility="gone" />
 </LinearLayout>

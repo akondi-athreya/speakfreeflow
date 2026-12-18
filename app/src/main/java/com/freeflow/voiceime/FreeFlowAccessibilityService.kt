@@ -102,6 +102,11 @@ class FreeFlowAccessibilityService : AccessibilityService() {
      */
     private fun insert(text: String): Boolean {
         val node = focusedNode() ?: return false
+        // Default: write only our text. Reading the field risks picking up a
+        // placeholder, which then shows up as a prefix.
+        if (!Prefs.appendToField(applicationContext)) {
+            return setText(node, text)
+        }
         val existing = readableText(node).trimEnd()
         val combined = when {
             existing.isEmpty() -> text

@@ -14,6 +14,7 @@ object Prefs {
     private const val KEY_MODEL = "model"
     private const val KEY_TRANSLITERATE = "transliterate"
     private const val KEY_PENDING_MODEL = "pending_model"
+    private const val KEY_APPEND = "append_to_field"
     private const val KEY_BUBBLE_X = "bubble_x"
     private const val KEY_BUBBLE_Y = "bubble_y"
 
@@ -61,6 +62,12 @@ object Prefs {
 
     fun setModel(c: Context, id: String) =
         sp(c).edit().putString(KEY_MODEL, id).apply()
+
+    /** Off by default: writing only our own text can never inherit a placeholder. */
+    fun appendToField(c: Context): Boolean = sp(c).getBoolean(KEY_APPEND, false)
+
+    fun setAppendToField(c: Context, value: Boolean) =
+        sp(c).edit().putBoolean(KEY_APPEND, value).apply()
 
     fun pendingModel(c: Context): String =
         sp(c).getString(KEY_PENDING_MODEL, "") ?: ""
