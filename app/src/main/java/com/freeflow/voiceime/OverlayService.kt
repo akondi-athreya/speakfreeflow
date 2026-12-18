@@ -63,11 +63,12 @@ class OverlayService : Service(), RecognitionListener {
     private var listening = false
     private var sessionActive = false
     private var userStopped = false
-    private var delivered = false
     private var restarts = 0
 
-    /** Everything recognised so far in this dictation session. */
+    /** Words recognised since the last insert. */
     private val spoken = StringBuilder()
+    private var lastInserted = ""
+    private var lastInsertedAt = 0L
 
     private var downRawX = 0f
     private var downRawY = 0f
@@ -240,7 +241,6 @@ class OverlayService : Service(), RecognitionListener {
         spoken.setLength(0)
         sessionActive = true
         userStopped = false
-        delivered = false
         restarts = 0
         listening = true
         updateMic()
@@ -283,7 +283,7 @@ class OverlayService : Service(), RecognitionListener {
     /** The recogniser stopped on its own; keep going if the user did not. */
     private fun continueListening() {
         if (restarts >= MAX_RESTARTS) {
-            finishAndDeliver()
+            endSession()
             return
         }
         restarts++
@@ -303,7 +303,10 @@ class OverlayService : Service(), RecognitionListener {
         showStatus(if (spoken.isEmpty()) getString(R.string.status_processing) else spoken.toString())
         runCatching { recognizer?.stopListening() }
         // Safety net: some devices never call back after stopListening().
-        handler.postDelayed({ finishAndDeliver() }, STOP_GRACE_MS)
+        handler.postDelayed({
+            deliverSegment()
+            endSession()
+        }, STOP_GRACE_MS)
     }
 
     private fun appendSpoken(text: String) {
@@ -316,26 +319,35 @@ class OverlayService : Service(), RecognitionListener {
         }
     }
 
-    private fun finishAndDeliver() {
-        if (delivered) return
-        delivered = true
-        sessionActive = false
-        handler.removeCallbacksAndMessages(null)
-        listening = false
-        updateMic()
+    /** Inserts whatever has been recognised since the last insert. */
+    private fun deliverSegment() {
         val text = spoken.toString().trim()
         spoken.setLength(0)
-        if (text.isEmpty()) {
-            showStatus(getString(R.string.status_nothing), 2500)
-            return
-        }
+        if (text.isEmpty()) return
+        // Guard against the recogniser firing the same phrase twice, but let
+        // a deliberate repeat ("hello ... hello") through.
+        if (text == lastInserted && System.currentTimeMillis() - lastInsertedAt < 1500L) return
+        lastInserted = text
+        lastInsertedAt = System.currentTimeMillis()
         if (FreeFlowAccessibilityService.insertText(text)) {
-            showStatus(getString(R.string.status_inserted_short), 1500)
+            showStatus(getString(R.string.status_inserted_short), 1200)
             return
         }
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
-        showStatus(getString(R.string.status_copied), 5000)
+        showStatus(getString(R.string.status_copied), 4000)
+    }
+
+    private fun endSession() {
+        handler.removeCallbacksAndMessages(null)
+        val hadText = spoken.isNotEmpty()
+        deliverSegment()
+        sessionActive = false
+        listening = false
+        userStopped = false
+        lastInserted = ""
+        updateMic()
+        if (!hadText) showStatus(getString(R.string.status_nothing), 2000)
     }
 
     // ------------------------------------------------------- RecognitionListener
@@ -348,9 +360,7 @@ class OverlayService : Service(), RecognitionListener {
 
     override fun onBufferReceived(buffer: ByteArray?) = Unit
 
-    override fun onEndOfSpeech() {
-        if (!userStopped) showStatus(getString(R.string.status_processing))
-    }
+    override fun onEndOfSpeech() = Unit
 
     override fun onError(error: Int) {
         // Silence and no-match are not failures: the user simply has not
@@ -358,11 +368,12 @@ class OverlayService : Service(), RecognitionListener {
         if (!userStopped && (error == SpeechRecognizer.ERROR_NO_MATCH ||
                 error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
         ) {
+            deliverSegment()
             continueListening()
             return
         }
         if (userStopped) {
-            finishAndDeliver()
+            endSession()
             return
         }
         listening = false
@@ -377,7 +388,11 @@ class OverlayService : Service(), RecognitionListener {
             else -> R.string.err_generic
         }
         showStatus(getString(message), 4000)
-        if (spoken.isNotEmpty()) finishAndDeliver() else sessionActive = false
+        if (spoken.isNotEmpty()) {
+            deliverSegment()
+        } else {
+            sessionActive = false
+        }
     }
 
     override fun onResults(results: Bundle?) {
@@ -386,8 +401,11 @@ class OverlayService : Service(), RecognitionListener {
             ?.firstOrNull()
             .orEmpty()
         appendSpoken(text)
+        // Words go into the field the moment you stop talking, not when you
+        // tap again. The session stays open for the next sentence.
+        deliverSegment()
         if (userStopped) {
-            finishAndDeliver()
+            endSession()
         } else {
             continueListening()
         }

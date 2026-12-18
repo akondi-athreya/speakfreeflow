@@ -6,23 +6,6 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/bubble_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_status"
-        android:maxWidth="240dp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:paddingLeft="10dp"
-        android:paddingTop="6dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="6dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:visibility="gone" />
-
     <ImageButton
         android:id="@+id/bubble_mic"
         android:layout_width="60dp"
@@ -34,4 +17,21 @@
         android:padding="16dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_mic" />
+
+    <TextView
+        android:id="@+id/bubble_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_status"
+        android:maxWidth="220dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:paddingLeft="10dp"
+        android:paddingTop="5dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="5dp"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:visibility="gone" />
 </LinearLayout>
