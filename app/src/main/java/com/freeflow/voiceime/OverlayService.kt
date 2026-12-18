@@ -46,7 +46,7 @@ class OverlayService : Service(), RecognitionListener {
         private const val CHANNEL_ID = "freeflow_bubble"
         private const val NOTIF_ID = 7
         private const val DRAG_SLOP = 12
-        private const val RESTART_DELAY_MS = 300L
+        private const val RESTART_DELAY_MS = 200L
         private const val MAX_RESTARTS = 80
         private const val STOP_GRACE_MS = 2000L
     }
@@ -302,11 +302,10 @@ class OverlayService : Service(), RecognitionListener {
         updateMic()
         showStatus(if (spoken.isEmpty()) getString(R.string.status_processing) else spoken.toString())
         runCatching { recognizer?.stopListening() }
-        // Safety net: some devices never call back after stopListening().
-        handler.postDelayed({
-            deliverSegment()
-            endSession()
-        }, STOP_GRACE_MS)
+        // Give the recogniser a moment to hand over the last phrase, then
+        // insert the whole session as one block. If it never calls back, this
+        // timer does the insert instead.
+        handler.postDelayed({ endSession() }, STOP_GRACE_MS)
     }
 
     private fun appendSpoken(text: String) {
@@ -368,7 +367,6 @@ class OverlayService : Service(), RecognitionListener {
         if (!userStopped && (error == SpeechRecognizer.ERROR_NO_MATCH ||
                 error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
         ) {
-            deliverSegment()
             continueListening()
             return
         }
@@ -401,9 +399,8 @@ class OverlayService : Service(), RecognitionListener {
             ?.firstOrNull()
             .orEmpty()
         appendSpoken(text)
-        // Words go into the field the moment you stop talking, not when you
-        // tap again. The session stays open for the next sentence.
-        deliverSegment()
+        // Hold everything until the user taps stop: one block of text, one
+        // insert, no fragments landing while they are still thinking.
         if (userStopped) {
             endSession()
         } else {
