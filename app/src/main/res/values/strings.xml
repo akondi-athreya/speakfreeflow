@@ -94,7 +94,9 @@
     <string name="settings_transliterate">Write Telugu in Latin letters (ఎలా ఉన్నావు → ela unnavu)</string>
     <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>
     <string name="models_title">Speech models</string>
-    <string name="models_open">Telugu and other models</string>
+    <string name="models_open">Open speech models</string>
+    <string name="models_short">English is built in. Telugu and other languages need a one-time download.</string>
+    <string name="settings_behaviour">Behaviour</string>
     <string name="models_intro">The English model is built in and always available.\n\nFor Telugu, the most accurate option is your phone\'s own speech service: set Speech engine to "This phone\'s speech service" and Dictation language to Telugu. FreeFlow converts the Telugu it returns into Latin letters (ఎలా ఉన్నావు becomes "ela unnavu").\n\nThe downloadable model below works without a connection, but its Telugu spelling is rough.</string>
     <string name="models_no_space">Not enough space. This needs about %1$d MB free, you have %2$d MB.</string>
     <string name="models_downloading">Downloading…</string>

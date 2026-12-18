@@ -1,7 +1,7 @@
 package com.freeflow.voiceime
 
 import android.Manifest
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,7 +15,7 @@ import android.widget.Button
 import android.widget.TextView
 
 /** Setup screen: permissions, then the floating mic. */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_PERMS = 101

@@ -15,6 +15,7 @@
         android:contentDescription="@string/mic_description"
         android:focusable="false"
         android:padding="16dp"
+        android:elevation="8dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_mic" />
 

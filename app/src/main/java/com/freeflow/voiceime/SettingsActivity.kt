@@ -1,6 +1,6 @@
 package com.freeflow.voiceime
 
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -8,7 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.Spinner
 
-class SettingsActivity : Activity() {
+class SettingsActivity : AppCompatActivity() {
 
     private val languages = listOf(
         "Auto-detect (English + Telugu, code-mixed)" to Prefs.LANGUAGE_AUTO,

@@ -11,9 +11,9 @@ android {
         applicationId = "com.freeflow.voiceime"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "2.1.2"
-        buildConfigField("String", "BUILD_STAMP", "\"2.1.2 (2026-12-18)\"")
+        versionCode = 14
+        versionName = "2.2.0"
+        buildConfigField("String", "BUILD_STAMP", "\"2.2.0 (2026-12-18)\"")
         ndk {
             // Only 64-bit ARM: every phone sold in India since 2018.
             abiFilters += listOf("arm64-v8a")
@@ -57,4 +57,7 @@ dependencies {
     implementation(files("libs/sherpa-onnx.aar"))
     // bzip2 + tar, for unpacking model archives on the device.
     implementation("org.apache.commons:commons-compress:1.26.2")
+    // Material Design 3 for Views, plus AppCompat for the theme.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
 }

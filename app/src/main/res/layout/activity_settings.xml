@@ -9,95 +9,112 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="24dp"
-        android:paddingTop="32dp"
-        android:paddingRight="24dp"
-        android:paddingBottom="24dp">
+        android:paddingLeft="@dimen/screen_padding"
+        android:paddingTop="28dp"
+        android:paddingRight="@dimen/screen_padding"
+        android:paddingBottom="28dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_title"
-            android:textColor="@color/brand"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="@color/on_surface" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_engine"
-            android:textColor="@color/key_text"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/StepCard"
+            android:layout_marginTop="20dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
 
-        <Spinner
-            android:id="@+id/engine_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+                <TextView
+                    style="@style/SectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_engine" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_language"
-            android:textColor="@color/key_text"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+                <Spinner
+                    android:id="@+id/engine_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/settings_language_hint"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
+                <TextView
+                    style="@style/SectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_large"
+                    android:text="@string/settings_language" />
 
-        <Spinner
-            android:id="@+id/lang_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+                <Spinner
+                    android:id="@+id/lang_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap" />
 
-        <CheckBox
-            android:id="@+id/check_auto_space"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/settings_auto_space" />
+                <TextView
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:text="@string/settings_language_hint" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <CheckBox
-            android:id="@+id/check_live_preview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_live_preview" />
+        <com.google.android.material.card.MaterialCardView style="@style/StepCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
 
-        <CheckBox
-            android:id="@+id/check_transliterate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_transliterate" />
+                <TextView
+                    style="@style/SectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_behaviour" />
 
-        <CheckBox
-            android:id="@+id/check_live_in_field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_live_in_field" />
+                <CheckBox
+                    android:id="@+id/check_transliterate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:text="@string/settings_transliterate" />
 
-        <CheckBox
-            android:id="@+id/check_continuous"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_continuous" />
+                <CheckBox
+                    android:id="@+id/check_live_in_field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_live_in_field" />
 
-        <Button
+                <CheckBox
+                    android:id="@+id/check_auto_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_auto_space" />
+
+                <CheckBox
+                    android:id="@+id/check_live_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_live_preview" />
+
+                <CheckBox
+                    android:id="@+id/check_continuous"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_continuous" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_done"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="@dimen/gap"
             android:text="@string/done" />
     </LinearLayout>
 </ScrollView>

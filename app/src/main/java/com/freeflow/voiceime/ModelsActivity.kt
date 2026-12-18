@@ -1,52 +1,40 @@
 package com.freeflow.voiceime
 
-import android.app.Activity
-import android.graphics.Color
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
-import android.os.Bundle
-import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 
 /** Lists the speech models, downloads the big ones, and picks the active one. */
-class ModelsActivity : Activity() {
+class ModelsActivity : AppCompatActivity() {
 
-    private lateinit var list: LinearLayout
+    private lateinit var container: LinearLayout
     private val handler = Handler(Looper.getMainLooper())
 
     private val poller = object : Runnable {
         override fun run() {
-            rebuild()
-            if (ModelDownloadService.isRunning) {
-                handler.postDelayed(this, 1500L)
-            }
+            render()
+            if (ModelDownloadService.isRunning) handler.postDelayed(this, 1200L)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this)
-        scroll.setBackgroundColor(Color.WHITE)
-        list = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(24), px(28), px(24), px(24))
-        }
-        scroll.addView(list)
-        setContentView(scroll)
-        rebuild()
+        setContentView(R.layout.activity_models)
+        container = findViewById(R.id.models_container)
+        render()
     }
 
     override fun onResume() {
         super.onResume()
-        rebuild()
-        if (ModelDownloadService.isRunning) handler.postDelayed(poller, 1500L)
+        render()
+        if (ModelDownloadService.isRunning) handler.postDelayed(poller, 1200L)
     }
 
     override fun onPause() {
@@ -54,124 +42,98 @@ class ModelsActivity : Activity() {
         super.onPause()
     }
 
-    private fun px(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun render() {
+        container.removeAllViews()
 
-    private fun rebuild() {
-        list.removeAllViews()
-
-        list.addView(TextView(this).apply {
+        container.addView(TextView(this).apply {
             text = getString(R.string.models_title)
-            textSize = 24f
-            setTextColor(getColor(R.color.brand))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall)
+            setTextColor(getColor(R.color.on_surface))
         })
 
-        list.addView(TextView(this).apply {
+        container.addView(TextView(this).apply {
             text = getString(R.string.models_intro)
-            textSize = 14f
-            setTextColor(getColor(R.color.key_text))
-            setPadding(0, px(8), 0, px(16))
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+            setTextColor(getColor(R.color.on_surface_variant))
+            setPadding(0, resources.getDimensionPixelSize(R.dimen.gap), 0,
+                resources.getDimensionPixelSize(R.dimen.gap_large))
         })
 
-        ModelCatalog.all.forEach { list.addView(row(it)) }
+        ModelCatalog.all.forEach { container.addView(row(it)) }
     }
 
     private fun row(spec: ModelSpec): View {
         val ready = spec.bundled || ModelStore.isReady(this, spec.id)
         val active = Prefs.model(this) == spec.id
+        val downloading = ModelDownloadService.isRunning && Prefs.pendingModel(this) == spec.id
 
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, px(12), 0, px(16))
-        }
+        val view = layoutInflater.inflate(R.layout.item_model, container, false)
+        view.findViewById<TextView>(R.id.model_label).text = spec.label
+        view.findViewById<TextView>(R.id.model_detail).text = spec.detail
 
-        box.addView(TextView(this).apply {
-            text = spec.label
-            textSize = 16f
-            setTextColor(getColor(R.color.key_text))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-
-        box.addView(TextView(this).apply {
-            text = spec.detail
-            textSize = 13f
-            setTextColor(getColor(R.color.muted))
-            setPadding(0, px(4), 0, px(4))
-        })
-
+        val statusView = view.findViewById<TextView>(R.id.model_status)
         val status = when {
-            ModelDownloadService.isRunning && Prefs.pendingModel(this) == spec.id ->
-                getString(R.string.models_downloading)
+            downloading -> getString(R.string.models_downloading)
             active -> getString(R.string.models_active)
             ready -> getString(R.string.models_ready, ModelStore.sizeMb(this, spec.id))
             else -> ModelDownloadService.lastResult
                 ?.takeIf { Prefs.pendingModel(this) == spec.id }
                 ?: getString(R.string.models_missing, spec.approxMb)
         }
-        box.addView(TextView(this).apply {
-            text = status
-            textSize = 13f
-            setTextColor(if (active) getColor(R.color.brand) else getColor(R.color.muted))
-            setPadding(0, px(4), 0, px(8))
-        })
+        statusView.text = status
+        statusView.setTextColor(
+            getColor(if (active) R.color.brand else R.color.muted)
+        )
 
-        if (ModelDownloadService.isRunning && Prefs.pendingModel(this) == spec.id) {
-            box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                isIndeterminate = true
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, px(6)
-                )
-            })
-            return box
+        view.findViewById<View>(R.id.model_progress).visibility =
+            if (downloading) View.VISIBLE else View.GONE
+
+        val use = view.findViewById<Button>(R.id.btn_use)
+        val download = view.findViewById<Button>(R.id.btn_download)
+        val delete = view.findViewById<Button>(R.id.btn_delete)
+
+        if (downloading) {
+            use.visibility = View.GONE
+            download.visibility = View.GONE
+            delete.visibility = View.GONE
+            return view
         }
 
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
         if (ready && !active) {
-            buttons.addView(Button(this).apply {
-                text = getString(R.string.models_use)
-                setOnClickListener {
-                    Prefs.setModel(this@ModelsActivity, spec.id)
-                    OnDeviceAsr.release()
-                    rebuild()
-                }
-            })
+            use.visibility = View.VISIBLE
+            use.setOnClickListener {
+                Prefs.setModel(this, spec.id)
+                OnDeviceAsr.release()
+                render()
+            }
         }
 
         if (!spec.bundled && !ready) {
-            buttons.addView(Button(this).apply {
-                text = getString(R.string.models_download)
-                setOnClickListener { startDownload(spec) }
-            })
+            download.visibility = View.VISIBLE
+            download.setOnClickListener { startDownload(spec) }
         }
 
         if (!spec.bundled && ready) {
-            buttons.addView(Button(this).apply {
-                text = getString(R.string.models_delete)
-                setOnClickListener {
-                    ModelStore.delete(this@ModelsActivity, spec.id)
-                    if (Prefs.model(this@ModelsActivity) == spec.id) {
-                        Prefs.setModel(this@ModelsActivity, ModelCatalog.MOONSHINE.id)
-                    }
-                    OnDeviceAsr.release()
-                    rebuild()
+            delete.visibility = View.VISIBLE
+            delete.setOnClickListener {
+                ModelStore.delete(this, spec.id)
+                if (Prefs.model(this) == spec.id) {
+                    Prefs.setModel(this, ModelCatalog.MOONSHINE.id)
                 }
-            })
+                OnDeviceAsr.release()
+                render()
+            }
         }
 
-        box.addView(buttons)
-        return box
+        return view
     }
 
     private fun startDownload(spec: ModelSpec) {
         val freeMb = StatFs(filesDir.absolutePath).availableBytes / (1024 * 1024)
-        // Peak use is the archive in cache plus the unpacked model in files.
         val needed = (spec.approxMb * 1.9).toInt() + 50
         if (freeMb < needed) {
             Toast.makeText(
-                this,
-                getString(R.string.models_no_space, needed, freeMb),
-                Toast.LENGTH_LONG
+                this, getString(R.string.models_no_space, needed, freeMb), Toast.LENGTH_LONG
             ).show()
             return
         }

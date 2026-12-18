@@ -1,12 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Material 3 roles, light scheme -->
     <color name="brand">#4F46E5</color>
     <color name="brand_dark">#3730A3</color>
-    <color name="brand_soft">#EEF0FF</color>
-    <color name="recording">#DC2626</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="key_bg">#F1F2F6</color>
-    <color name="key_text">#1F2430</color>
-    <color name="muted">#6B7280</color>
-    <color name="divider">#E5E7EB</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="brand_container">#E4E1FF</color>
+    <color name="on_brand_container">#13005A</color>
+
+    <color name="surface">#FDFBFF</color>
+    <color name="on_surface">#1B1B21</color>
+    <color name="surface_variant">#E5E1EC</color>
+    <color name="on_surface_variant">#47464F</color>
+    <color name="outline">#787680</color>
+    <color name="outline_variant">#C8C5D0</color>
+
+    <color name="success">#1B6E3A</color>
+    <color name="success_container">#BFF0CB</color>
+    <color name="recording">#BA1A1A</color>
+    <color name="key_bg">#F1F0F7</color>
+    <color name="key_text">#1B1B21</color>
+    <color name="muted">#5C5B66</color>
+    <color name="divider">#E5E1EC</color>
 </resources>

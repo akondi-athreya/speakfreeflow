@@ -55,6 +55,17 @@ into another app. FreeFlow only writes text; it never reads screen content.
 - **Build environment.** Not every phone's recogniser honours the
   "wait longer before ending" extras; FreeFlow restarts listening instead.
 
+## Interface
+
+Material Design 3, via the Material Components for Android library on a
+`Theme.Material3.Light` parent. Each setup step is an outlined card with its
+own status line and a tonal button; the start action is a filled pill; model
+rows are cards with outlined and text buttons by emphasis.
+
+The app is light-theme only. Material's Views library entered maintenance mode
+in 2026 in favour of Compose, so a future redesign would move to Compose rather
+than extend these XML layouts.
+
 ## Build
 
 Requirements: JDK 17 and the Android SDK (platform 34, build-tools 34.0.0).
