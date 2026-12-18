@@ -151,13 +151,11 @@ object ModelDownloader {
         onProgress: (Float) -> Unit,
     ): List<String> {
         val written = mutableListOf<String>()
-        val archiveSize = archive.length().coerceAtLeast(1L)
+        val expectedFiles = 3
         BufferedInputStream(archive.inputStream(), 128 * 1024).use { raw ->
             BZip2CompressorInputStream(raw, true).use { bz ->
                 TarArchiveInputStream(bz).use { tar ->
                     var entry = tar.nextEntry
-                    var consumed = 0L
-                    var lastPercent = -1
                     while (entry != null) {
                         val name = entry.name.substringAfterLast('/')
                         val targetName = canonicalName(name)
@@ -169,15 +167,10 @@ object ModelDownloader {
                                     val read = tar.read(buffer)
                                     if (read < 0) break
                                     out.write(buffer, 0, read)
-                                    consumed += read
-                                    val percent = (consumed * 100 / archiveSize).toInt()
-                                    if (percent != lastPercent && percent <= 100) {
-                                        lastPercent = percent
-                                        onProgress((consumed.toFloat() / archiveSize).coerceIn(0f, 1f))
-                                    }
                                 }
                             }
                             written.add(targetName)
+                            onProgress((written.size.toFloat() / expectedFiles).coerceIn(0f, 1f))
                         }
                         entry = tar.nextEntry
                     }

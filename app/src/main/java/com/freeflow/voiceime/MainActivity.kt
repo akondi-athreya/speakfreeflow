@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.TextView
 
@@ -41,15 +40,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btn_bubble).setOnClickListener { toggleBubble() }
-
-        findViewById<View>(R.id.btn_enable).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-        }
-
-        findViewById<View>(R.id.btn_select).setOnClickListener {
-            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showInputMethodPicker()
-        }
 
         findViewById<View>(R.id.btn_models).setOnClickListener {
             startActivity(Intent(this, ModelsActivity::class.java))
@@ -130,7 +120,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setStatus(R.id.status_keyboard, isImeEnabled(), "Keyboard is on")
     }
 
     private fun setStatus(viewId: Int, ok: Boolean, okText: String) {
@@ -140,8 +129,4 @@ class MainActivity : AppCompatActivity() {
         view.setTextColor(getColor(if (ok) R.color.brand else R.color.muted))
     }
 
-    private fun isImeEnabled(): Boolean {
-        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        return imm.enabledInputMethodList.any { it.packageName == packageName }
-    }
 }

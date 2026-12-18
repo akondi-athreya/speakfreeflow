@@ -47,10 +47,13 @@ class ModelDownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val id = intent?.getStringExtra(EXTRA_ID)
-        if (id == null || isRunning) {
+        if (id == null) {
             stopSelf()
             return START_NOT_STICKY
         }
+        // A transfer is already in flight: ignore the new request rather than
+        // stopping the service that is doing the work.
+        if (isRunning) return START_NOT_STICKY
         val spec = ModelCatalog.byId(id)
         createChannel()
         startForegroundCompat(getString(R.string.download_preparing))

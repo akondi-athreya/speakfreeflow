@@ -73,17 +73,7 @@ class SettingsActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
-        val autoSpace = findViewById<CheckBox>(R.id.check_auto_space)
-        autoSpace.isChecked = Prefs.autoSpace(this)
-        autoSpace.setOnCheckedChangeListener { _, checked ->
-            Prefs.setAutoSpace(this, checked)
-        }
 
-        val livePreview = findViewById<CheckBox>(R.id.check_live_preview)
-        livePreview.isChecked = Prefs.livePreview(this)
-        livePreview.setOnCheckedChangeListener { _, checked ->
-            Prefs.setLivePreview(this, checked)
-        }
 
         val append = findViewById<CheckBox>(R.id.check_append)
         append.isChecked = Prefs.appendToField(this)
@@ -103,11 +93,6 @@ class SettingsActivity : AppCompatActivity() {
             Prefs.setLiveInField(this, checked)
         }
 
-        val continuous = findViewById<CheckBox>(R.id.check_continuous)
-        continuous.isChecked = Prefs.continuous(this)
-        continuous.setOnCheckedChangeListener { _, checked ->
-            Prefs.setContinuous(this, checked)
-        }
 
         findViewById<View>(R.id.btn_done).setOnClickListener { finish() }
     }

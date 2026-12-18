@@ -26,6 +26,17 @@ object ModelCatalog {
         bundled = true,
     )
 
+    val WHISPER_TINY = ModelSpec(
+        id = "whisper-tiny",
+        label = "Telugu + 99 languages — Whisper Tiny",
+        detail = "110 MB download, about 90 MB on disk. The smallest multilingual " +
+            "option; the least accurate of the three.",
+        url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.tar.bz2",
+        approxMb = 110,
+        languages = "Telugu, Hindi, English and 96 more",
+        bundled = false,
+    )
+
     /** Downloadable multilingual models. These cover Telugu. */
     val WHISPER_BASE = ModelSpec(
         id = "whisper-base",
@@ -38,7 +49,7 @@ object ModelCatalog {
         bundled = false,
     )
 
-    val all = listOf(MOONSHINE, WHISPER_BASE)
+    val all = listOf(MOONSHINE, WHISPER_TINY, WHISPER_BASE)
 
     fun byId(id: String): ModelSpec = all.firstOrNull { it.id == id } ?: MOONSHINE
 

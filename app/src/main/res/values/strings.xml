@@ -1,20 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FreeFlow</string>
-    <string name="ime_name">FreeFlow Voice Keyboard</string>
     <string name="settings_title">FreeFlow settings</string>
     <string name="access_service_label">FreeFlow text insertion</string>
 
-    <string name="subtype_en_in">English (India)</string>
-    <string name="subtype_en_us">English (US)</string>
-    <string name="subtype_hi_in">Hindi</string>
-    <string name="subtype_ta_in">Tamil</string>
-    <string name="subtype_te_in">Telugu</string>
-    <string name="subtype_kn_in">Kannada</string>
-    <string name="subtype_ml_in">Malayalam</string>
-    <string name="subtype_bn_in">Bengali</string>
-    <string name="subtype_mr_in">Marathi</string>
-    <string name="subtype_gu_in">Gujarati</string>
 
     <!-- onboarding -->
     <string name="onboard_title">FreeFlow</string>
@@ -35,10 +24,6 @@
     <string name="bubble_start_locked">Finish steps 1–3 first</string>
 
     <!-- optional keyboard -->
-    <string name="keyboard_optional_title">Optional: use it as a keyboard too</string>
-    <string name="keyboard_optional_body">Not required. If you ever want a voice-first keyboard instead of the bubble, turn this on.</string>
-    <string name="step2_button">Open keyboard settings</string>
-    <string name="step3_button">Choose keyboard</string>
 
     <string name="open_settings">FreeFlow settings</string>
     <string name="status_ok">Done</string>
@@ -63,15 +48,6 @@
     <string name="mic_description">Start or stop dictation</string>
 
     <!-- keyboard -->
-    <string name="status_idle">Tap the mic and speak</string>
-    <string name="status_inserted">Inserted: %1$s</string>
-    <string name="key_space">space</string>
-    <string name="key_del">del</string>
-    <string name="key_enter">enter</string>
-    <string name="key_hide">hide</string>
-    <string name="key_abc">ABC</string>
-    <string name="key_voice">Voice</string>
-    <string name="btn_settings">Settings</string>
 
     <!-- errors -->
     <string name="err_no_recognizer">No speech service on this phone. Enable Google speech services, then try again.</string>
@@ -88,9 +64,6 @@
     <!-- settings screen -->
     <string name="settings_language">Dictation language</string>
     <string name="settings_language_hint">Use the language you speak. Your phone needs that language\'s speech pack installed.</string>
-    <string name="settings_auto_space">Add a space after dictated text</string>
-    <string name="settings_live_preview">Show words in the field while I speak</string>
-    <string name="settings_continuous">Keep listening after each sentence</string>
     <string name="settings_append">Keep what is already in the box (may repeat a placeholder)</string>
     <string name="settings_transliterate">Write Telugu in Latin letters (ఎలా ఉన్నావు → ela unnavu)</string>
     <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>

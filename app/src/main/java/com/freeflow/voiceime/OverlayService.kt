@@ -50,6 +50,9 @@ class OverlayService : Service(), RecognitionListener {
         private const val RESTART_DELAY_MS = 200L
         private const val MAX_RESTARTS = 80
         private const val STOP_GRACE_MS = 900L
+
+        /** Nobody dictates for longer than this; stop rather than grow forever. */
+        private const val MAX_RECORDING_MS = 180_000L
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -336,6 +339,7 @@ class OverlayService : Service(), RecognitionListener {
         listening = true
         clearStatus()
         updateMic()
+        handler.postDelayed(maxRecordingStop, MAX_RECORDING_MS)
         if (!recorder.start()) {
             listening = false
             sessionActive = false
@@ -344,7 +348,12 @@ class OverlayService : Service(), RecognitionListener {
         }
     }
 
+    private val maxRecordingStop = Runnable {
+        if (sessionActive && listening) stopDictation()
+    }
+
     private fun stopDeviceSession() {
+        handler.removeCallbacks(maxRecordingStop)
         listening = false
         updateMic()
         sessionActive = false
@@ -457,7 +466,14 @@ class OverlayService : Service(), RecognitionListener {
     /** Writes the running preview into the field itself. */
     private fun renderPreview(preview: String): Boolean {
         if (!liveInField) return false
-        val ok = FreeFlowAccessibilityService.setFocusedText(composed(preview))
+        // Same transliteration as the final insert, so the text does not change
+        // script the moment it is committed.
+        val shown = if (Prefs.transliterate(this) && Transliterate.containsTelugu(preview)) {
+            Transliterate.teluguToLatin(preview)
+        } else {
+            preview
+        }
+        val ok = FreeFlowAccessibilityService.setFocusedText(composed(shown))
         if (!ok) liveInField = false
         return ok
     }

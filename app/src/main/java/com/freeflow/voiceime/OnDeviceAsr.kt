@@ -88,7 +88,13 @@ object OnDeviceAsr {
         )
     }
 
-    /** Blocks. Call from a worker thread. */
+    /**
+     * Blocks. Call from a worker thread.
+     *
+     * Synchronised because the recogniser is not thread-safe: tapping start and
+     * stop quickly could otherwise run two decodes on one native object.
+     */
+    @Synchronized
     fun transcribe(context: Context, samples: FloatArray): String {
         if (samples.size < SAMPLE_RATE / 4) return ""
         val spec = ModelCatalog.active(context)
@@ -98,7 +104,9 @@ object OnDeviceAsr {
             try {
                 stream.acceptWaveform(samples, SAMPLE_RATE)
                 engine.decode(stream)
-                engine.getResult(stream).text.trim()
+                val out = engine.getResult(stream).text.trim()
+                loadFailure = null
+                out
             } finally {
                 stream.release()
             }

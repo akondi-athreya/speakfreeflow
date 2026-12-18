@@ -11,9 +11,9 @@ android {
         applicationId = "com.freeflow.voiceime"
         minSdk = 24
         targetSdk = 34
-        versionCode = 16
-        versionName = "2.2.2"
-        buildConfigField("String", "BUILD_STAMP", "\"2.2.2 (2026-12-18)\"")
+        versionCode = 17
+        versionName = "2.3.0"
+        buildConfigField("String", "BUILD_STAMP", "\"2.3.0 (2026-12-18)\"")
         ndk {
             // Only 64-bit ARM: every phone sold in India since 2018.
             abiFilters += listOf("arm64-v8a")

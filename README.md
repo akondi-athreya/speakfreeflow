@@ -16,7 +16,6 @@ Three pieces, and Android makes all three necessary:
 |---|---|---|
 | `OverlayService` | The draggable mic bubble, plus a foreground service that records | A floating button above other apps needs the "display over other apps" permission |
 | `FreeFlowAccessibilityService` | Types the recognised words into the focused text field | Android has no API for one app to write into another app's field |
-| `VoiceImeService` | Optional full keyboard, for when you want to type instead of talk | Some editors reject accessibility text insertion |
 
 The recogniser sits behind a small interface, so it can be replaced with a
 bundled open-source model (sherpa-onnx + Whisper) without touching the bubble.
@@ -27,7 +26,7 @@ bundled open-source model (sherpa-onnx + Whisper) without touching the bubble.
 - Tap to start dictating, tap to stop; live words appear above the bubble.
 - Text is inserted into the focused field by appending to what is already
   there. If an app refuses that, FreeFlow copies to the clipboard and says so.
-- Works without replacing your keyboard. The IME is optional.
+- Works without replacing your keyboard. There is no keyboard to install.
 - 12 dictation languages including English (India), Hindi, Tamil, Telugu,
   Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Urdu.
 - Setup screen that checks each permission and shows what is still missing.
@@ -82,7 +81,6 @@ The APK lands at `app/build/outputs/apk/debug/app-debug.apk`.
 app/src/main/java/com/freeflow/voiceime/
   OverlayService.kt              the floating bubble, recording, recognition
   FreeFlowAccessibilityService.kt  inserts text into the focused field
-  VoiceImeService.kt             optional voice keyboard
   MainActivity.kt                setup and permission checks
   SettingsActivity.kt            language and behaviour settings
   Prefs.kt                       settings storage
@@ -96,7 +94,7 @@ app/src/main/java/com/freeflow/voiceime/
 - [ ] Telugu-script to Latin transliteration, so Telugu speech comes out as
       "ela unnav" rather than ఎలా ఉన్నావ్.
 - [ ] Punctuation commands ("comma", "full stop", "new line").
-- [ ] Remember bubble position across restarts.
+- [x] Remember bubble position across restarts.
 
 ## Licence
 

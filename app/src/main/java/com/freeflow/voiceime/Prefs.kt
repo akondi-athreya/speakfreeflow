@@ -6,9 +6,6 @@ import android.content.Context
 object Prefs {
     private const val FILE = "freeflow_settings"
     private const val KEY_LANGUAGE = "language"
-    private const val KEY_AUTO_SPACE = "auto_space"
-    private const val KEY_LIVE_PREVIEW = "live_preview"
-    private const val KEY_CONTINUOUS = "continuous"
     private const val KEY_LIVE_IN_FIELD = "live_in_field"
     private const val KEY_ENGINE = "engine"
     private const val KEY_MODEL = "model"
@@ -35,21 +32,6 @@ object Prefs {
 
     fun setLanguage(c: Context, tag: String) =
         sp(c).edit().putString(KEY_LANGUAGE, tag).apply()
-
-    fun autoSpace(c: Context): Boolean = sp(c).getBoolean(KEY_AUTO_SPACE, true)
-
-    fun setAutoSpace(c: Context, value: Boolean) =
-        sp(c).edit().putBoolean(KEY_AUTO_SPACE, value).apply()
-
-    fun livePreview(c: Context): Boolean = sp(c).getBoolean(KEY_LIVE_PREVIEW, true)
-
-    fun setLivePreview(c: Context, value: Boolean) =
-        sp(c).edit().putBoolean(KEY_LIVE_PREVIEW, value).apply()
-
-    fun continuous(c: Context): Boolean = sp(c).getBoolean(KEY_CONTINUOUS, false)
-
-    fun setContinuous(c: Context, value: Boolean) =
-        sp(c).edit().putBoolean(KEY_CONTINUOUS, value).apply()
 
     fun engine(c: Context): String =
         sp(c).getString(KEY_ENGINE, ENGINE_DEVICE) ?: ENGINE_DEVICE

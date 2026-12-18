@@ -175,54 +175,6 @@
             android:textAppearance="?attr/textAppearanceTitleSmall"
             app:cornerRadius="28dp" />
 
-        <!-- Optional keyboard -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/StepCard"
-            android:layout_marginTop="28dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/card_padding">
-
-                <TextView
-                    style="@style/SectionTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/keyboard_optional_title" />
-
-                <TextView
-                    style="@style/BodyText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/gap_small"
-                    android:text="@string/keyboard_optional_body" />
-
-                <TextView
-                    android:id="@+id/status_keyboard"
-                    style="@style/StatusText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/gap"
-                    android:text="@string/status_todo" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_enable"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/gap_small"
-                    android:text="@string/step2_button" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_select"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/step3_button" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
         <com.google.android.material.card.MaterialCardView style="@style/StepCard">
             <LinearLayout
                 android:layout_width="match_parent"

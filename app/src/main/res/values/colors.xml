@@ -14,13 +14,9 @@
     <color name="outline">#787680</color>
     <color name="outline_variant">#C8C5D0</color>
 
-    <color name="success">#1B6E3A</color>
-    <color name="success_container">#BFF0CB</color>
-    <color name="recording">#BA1A1A</color>
     <color name="listening_from">#4F46E5</color>
     <color name="listening_to">#06B6D4</color>
     <color name="key_bg">#F1F0F7</color>
     <color name="key_text">#1B1B21</color>
     <color name="muted">#5C5B66</color>
-    <color name="divider">#E5E1EC</color>
 </resources>

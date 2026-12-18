@@ -97,23 +97,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_live_in_field" />
 
-                <CheckBox
-                    android:id="@+id/check_auto_space"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_auto_space" />
 
-                <CheckBox
-                    android:id="@+id/check_live_preview"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_live_preview" />
 
-                <CheckBox
-                    android:id="@+id/check_continuous"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_continuous" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
