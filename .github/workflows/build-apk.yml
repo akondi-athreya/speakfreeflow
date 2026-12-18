@@ -1,8 +1,7 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
+  # Manual only: builds are done in the sandbox, not on every push.
   workflow_dispatch:
 
 jobs:
