@@ -91,5 +91,15 @@
     <string name="settings_live_preview">Show words in the field while I speak</string>
     <string name="settings_continuous">Keep listening after each sentence</string>
     <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>
+    <string name="models_title">Speech models</string>
+    <string name="models_open">Telugu and other models</string>
+    <string name="models_intro">The English model is built in and always available. Telugu needs a multilingual model, downloaded once over Wi-Fi.</string>
+    <string name="models_no_space">Not enough space. This needs about %1$d MB free, you have %2$d MB.</string>
+    <string name="models_use">Use this model</string>
+    <string name="models_download">Download</string>
+    <string name="models_delete">Delete</string>
+    <string name="models_active">In use</string>
+    <string name="models_ready">Downloaded, %1$d MB</string>
+    <string name="models_missing">Not downloaded, about %1$d MB</string>
     <string name="done">Done</string>
 </resources>

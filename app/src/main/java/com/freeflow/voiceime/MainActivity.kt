@@ -51,6 +51,10 @@ class MainActivity : Activity() {
             imm.showInputMethodPicker()
         }
 
+        findViewById<View>(R.id.btn_models).setOnClickListener {
+            startActivity(Intent(this, ModelsActivity::class.java))
+        }
+
         findViewById<View>(R.id.btn_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }

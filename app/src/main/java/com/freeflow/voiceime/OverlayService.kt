@@ -433,7 +433,14 @@ class OverlayService : Service(), RecognitionListener {
     }
 
     /** Writes the finished text into the field, preferring the live preview. */
-    private fun insertAndReport(text: String) {
+    private fun insertAndReport(rawText: String) {
+        // Telugu speech often comes back in Telugu script; give the user the
+        // Latin letters they actually type.
+        val text = if (Prefs.transliterate(this) && Transliterate.containsTelugu(rawText)) {
+            Transliterate.teluguToLatin(rawText)
+        } else {
+            rawText
+        }
         if (liveInField && FreeFlowAccessibilityService.setFocusedText(composed(text))) {
             showStatus(getString(R.string.status_inserted_short), 1200)
         } else if (FreeFlowAccessibilityService.insertText(text)) {

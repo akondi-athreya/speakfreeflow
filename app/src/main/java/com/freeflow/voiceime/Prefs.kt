@@ -11,6 +11,8 @@ object Prefs {
     private const val KEY_CONTINUOUS = "continuous"
     private const val KEY_LIVE_IN_FIELD = "live_in_field"
     private const val KEY_ENGINE = "engine"
+    private const val KEY_MODEL = "model"
+    private const val KEY_TRANSLITERATE = "transliterate"
     private const val KEY_BUBBLE_X = "bubble_x"
     private const val KEY_BUBBLE_Y = "bubble_y"
 
@@ -52,6 +54,17 @@ object Prefs {
 
     fun setEngine(c: Context, value: String) =
         sp(c).edit().putString(KEY_ENGINE, value).apply()
+
+    fun model(c: Context): String =
+        sp(c).getString(KEY_MODEL, "moonshine") ?: "moonshine"
+
+    fun setModel(c: Context, id: String) =
+        sp(c).edit().putString(KEY_MODEL, id).apply()
+
+    fun transliterate(c: Context): Boolean = sp(c).getBoolean(KEY_TRANSLITERATE, true)
+
+    fun setTransliterate(c: Context, value: Boolean) =
+        sp(c).edit().putBoolean(KEY_TRANSLITERATE, value).apply()
 
     fun liveInField(c: Context): Boolean = sp(c).getBoolean(KEY_LIVE_IN_FIELD, true)
 
