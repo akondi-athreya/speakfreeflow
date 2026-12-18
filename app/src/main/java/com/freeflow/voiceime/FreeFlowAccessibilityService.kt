@@ -24,8 +24,42 @@ class FreeFlowAccessibilityService : AccessibilityService() {
 
         fun insertText(text: String): Boolean = instance?.insert(text) ?: false
 
-        /** Current text of the focused editable field, or null if unreadable. */
-        fun focusedText(): String? = instance?.focusedNode()?.text?.toString()
+        /**
+         * Current text of the focused editable field, or null if unreadable.
+         *
+         * An empty field reports its placeholder as its text through
+         * accessibility. There is no reliable list of placeholder strings, so
+         * three generic signals are used instead: Android 13's
+         * isShowingHintText(), the node's own hint text, and its content
+         * description.
+         */
+        fun focusedText(): String? {
+            val node = instance?.focusedNode() ?: return null
+            val raw = node.text?.toString().orEmpty()
+            if (raw.isBlank()) return ""
+            if (isShowingPlaceholder(node, raw)) return ""
+            return raw
+        }
+
+        private fun normalize(value: String): String =
+            value.trim().trimEnd('.', '\u2026', '\u00b7', ' ').lowercase()
+
+        private fun isShowingPlaceholder(node: AccessibilityNodeInfo, raw: String): Boolean {
+            // Android 13+ states this outright.
+            if (android.os.Build.VERSION.SDK_INT >= 33 && node.isShowingHintText) return true
+
+            val value = normalize(raw)
+            if (value.isEmpty()) return false
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val hint = node.hintText?.toString()
+                if (!hint.isNullOrBlank() && normalize(hint) == value) return true
+            }
+            val description = node.contentDescription?.toString()
+            if (!description.isNullOrBlank() && normalize(description) == value) return true
+
+            return false
+        }
 
         /** Replaces the focused field's text. Used for the live preview. */
         fun setFocusedText(text: String): Boolean {

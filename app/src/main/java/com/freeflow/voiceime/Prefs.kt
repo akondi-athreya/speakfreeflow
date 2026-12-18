@@ -9,6 +9,7 @@ object Prefs {
     private const val KEY_AUTO_SPACE = "auto_space"
     private const val KEY_LIVE_PREVIEW = "live_preview"
     private const val KEY_CONTINUOUS = "continuous"
+    private const val KEY_LIVE_IN_FIELD = "live_in_field"
     private const val KEY_BUBBLE_X = "bubble_x"
     private const val KEY_BUBBLE_Y = "bubble_y"
 
@@ -38,6 +39,11 @@ object Prefs {
 
     fun setContinuous(c: Context, value: Boolean) =
         sp(c).edit().putBoolean(KEY_CONTINUOUS, value).apply()
+
+    fun liveInField(c: Context): Boolean = sp(c).getBoolean(KEY_LIVE_IN_FIELD, true)
+
+    fun setLiveInField(c: Context, value: Boolean) =
+        sp(c).edit().putBoolean(KEY_LIVE_IN_FIELD, value).apply()
 
     fun bubbleX(c: Context): Int = sp(c).getInt(KEY_BUBBLE_X, 24)
 

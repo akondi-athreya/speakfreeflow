@@ -62,6 +62,12 @@ class SettingsActivity : Activity() {
             Prefs.setLivePreview(this, checked)
         }
 
+        val liveInField = findViewById<CheckBox>(R.id.check_live_in_field)
+        liveInField.isChecked = Prefs.liveInField(this)
+        liveInField.setOnCheckedChangeListener { _, checked ->
+            Prefs.setLiveInField(this, checked)
+        }
+
         val continuous = findViewById<CheckBox>(R.id.check_continuous)
         continuous.isChecked = Prefs.continuous(this)
         continuous.setOnCheckedChangeListener { _, checked ->

@@ -270,7 +270,7 @@ class OverlayService : Service(), RecognitionListener {
 
         // Read the field once, so the preview can be rebuilt from a known base.
         baseText = FreeFlowAccessibilityService.focusedText()
-        liveInField = baseText != null
+        liveInField = baseText != null && Prefs.liveInField(this)
 
         muteSystemSounds(true)
         listening = true

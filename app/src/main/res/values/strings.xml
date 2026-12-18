@@ -85,5 +85,6 @@
     <string name="settings_auto_space">Add a space after dictated text</string>
     <string name="settings_live_preview">Show words in the field while I speak</string>
     <string name="settings_continuous">Keep listening after each sentence</string>
+    <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>
     <string name="done">Done</string>
 </resources>
