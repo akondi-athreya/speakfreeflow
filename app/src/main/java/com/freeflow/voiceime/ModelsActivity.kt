@@ -2,6 +2,8 @@ package com.freeflow.voiceime
 
 import android.app.Activity
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
 import android.os.StatFs
 import android.os.Bundle
 import android.view.Gravity
@@ -17,7 +19,16 @@ import android.widget.Toast
 class ModelsActivity : Activity() {
 
     private lateinit var list: LinearLayout
-    private val busy = mutableSetOf<String>()
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val poller = object : Runnable {
+        override fun run() {
+            rebuild()
+            if (ModelDownloadService.isRunning) {
+                handler.postDelayed(this, 1500L)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +41,17 @@ class ModelsActivity : Activity() {
         scroll.addView(list)
         setContentView(scroll)
         rebuild()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        rebuild()
+        if (ModelDownloadService.isRunning) handler.postDelayed(poller, 1500L)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(poller)
+        super.onPause()
     }
 
     private fun px(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -78,9 +100,13 @@ class ModelsActivity : Activity() {
         })
 
         val status = when {
+            ModelDownloadService.isRunning && Prefs.pendingModel(this) == spec.id ->
+                getString(R.string.models_downloading)
             active -> getString(R.string.models_active)
             ready -> getString(R.string.models_ready, ModelStore.sizeMb(this, spec.id))
-            else -> getString(R.string.models_missing, spec.approxMb)
+            else -> ModelDownloadService.lastResult
+                ?.takeIf { Prefs.pendingModel(this) == spec.id }
+                ?: getString(R.string.models_missing, spec.approxMb)
         }
         box.addView(TextView(this).apply {
             text = status
@@ -89,7 +115,7 @@ class ModelsActivity : Activity() {
             setPadding(0, px(4), 0, px(8))
         })
 
-        if (busy.contains(spec.id)) {
+        if (ModelDownloadService.isRunning && Prefs.pendingModel(this) == spec.id) {
             box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 isIndeterminate = true
                 layoutParams = LinearLayout.LayoutParams(
@@ -139,36 +165,18 @@ class ModelsActivity : Activity() {
 
     private fun startDownload(spec: ModelSpec) {
         val freeMb = StatFs(filesDir.absolutePath).availableBytes / (1024 * 1024)
-        // The archive and the unpacked model both live on disk for a while.
-        if (freeMb < spec.approxMb * 2L) {
+        // Peak use is the archive in cache plus the unpacked model in files.
+        val needed = (spec.approxMb * 1.9).toInt() + 50
+        if (freeMb < needed) {
             Toast.makeText(
                 this,
-                getString(R.string.models_no_space, spec.approxMb * 2, freeMb),
+                getString(R.string.models_no_space, needed, freeMb),
                 Toast.LENGTH_LONG
             ).show()
             return
         }
-        busy.add(spec.id)
-        rebuild()
-        Thread {
-            ModelDownloader.download(this, spec, object : ModelDownloader.Listener {
-                override fun onProgress(fraction: Float, message: String) {
-                    runOnUiThread {
-                        Toast.makeText(
-                            this@ModelsActivity, "$message", Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                override fun onFinished(ok: Boolean, message: String) {
-                    runOnUiThread {
-                        busy.remove(spec.id)
-                        if (ok) Prefs.setModel(this@ModelsActivity, spec.id)
-                        Toast.makeText(this@ModelsActivity, message, Toast.LENGTH_LONG).show()
-                        rebuild()
-                    }
-                }
-            })
-        }.start()
+        Prefs.setPendingModel(this, spec.id)
+        ModelDownloadService.start(this, spec.id)
+        handler.postDelayed(poller, 800L)
     }
 }

@@ -95,6 +95,10 @@
     <string name="models_open">Telugu and other models</string>
     <string name="models_intro">The English model is built in and always available. Telugu needs a multilingual model, downloaded once over Wi-Fi.</string>
     <string name="models_no_space">Not enough space. This needs about %1$d MB free, you have %2$d MB.</string>
+    <string name="models_downloading">Downloading…</string>
+    <string name="download_channel">Model download</string>
+    <string name="download_preparing">Preparing download…</string>
+    <string name="download_notification">%1$s — %2$s</string>
     <string name="models_use">Use this model</string>
     <string name="models_download">Download</string>
     <string name="models_delete">Delete</string>
