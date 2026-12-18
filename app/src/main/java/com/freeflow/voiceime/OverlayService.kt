@@ -287,6 +287,13 @@ class OverlayService : Service(), RecognitionListener {
 
     private val hideStatus = Runnable { status?.visibility = View.GONE }
 
+    /** Hides the pill: while listening, the ring alone shows the state. */
+    private fun clearStatus() {
+        val view = status ?: return
+        view.removeCallbacks(hideStatus)
+        view.visibility = View.GONE
+    }
+
     // ---------------------------------------------------------------- dictation
 
     private fun toggleDictation() {
@@ -320,15 +327,15 @@ class OverlayService : Service(), RecognitionListener {
         }
         muteSystemSounds(true)
         listening = true
+        clearStatus()
         updateMic()
-        showStatus(getString(R.string.status_listening))
         launchRecognizer()
     }
 
     private fun startDeviceSession() {
         listening = true
+        clearStatus()
         updateMic()
-        showStatus(getString(R.string.status_listening))
         if (!recorder.start()) {
             listening = false
             sessionActive = false
@@ -406,7 +413,7 @@ class OverlayService : Service(), RecognitionListener {
         restarts++
         listening = true
         updateMic()
-        if (spoken.isEmpty()) showStatus(getString(R.string.status_listening))
+        if (spoken.isEmpty()) clearStatus()
         handler.postDelayed({
             if (sessionActive && !userStopped) launchRecognizer()
         }, RESTART_DELAY_MS)
