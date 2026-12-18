@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -33,8 +34,9 @@ import kotlin.math.abs
 /**
  * The floating mic: a draggable bubble above every app.
  *
- * Tap once to start. It keeps listening across the recogniser's natural
- * pauses, stitching the fragments into one sentence, until you tap again.
+ * One tap starts a session. Words are previewed live in the field you are
+ * typing in, kept across the recogniser's natural pauses, and committed once
+ * when you tap again. Nothing is written mid-session.
  */
 class OverlayService : Service(), RecognitionListener {
 
@@ -48,7 +50,7 @@ class OverlayService : Service(), RecognitionListener {
         private const val DRAG_SLOP = 12
         private const val RESTART_DELAY_MS = 200L
         private const val MAX_RESTARTS = 80
-        private const val STOP_GRACE_MS = 2000L
+        private const val STOP_GRACE_MS = 900L
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -65,10 +67,14 @@ class OverlayService : Service(), RecognitionListener {
     private var userStopped = false
     private var restarts = 0
 
-    /** Words recognised since the last insert. */
+    /** Words recognised since the session began. */
     private val spoken = StringBuilder()
-    private var lastInserted = ""
-    private var lastInsertedAt = 0L
+
+    /** Field contents when the session started; null if unreadable. */
+    private var baseText: String? = null
+
+    /** True while the preview is being written into the field itself. */
+    private var liveInField = false
 
     private var downRawX = 0f
     private var downRawY = 0f
@@ -96,6 +102,7 @@ class OverlayService : Service(), RecognitionListener {
         recognizer?.cancel()
         recognizer?.destroy()
         recognizer = null
+        muteSystemSounds(false)
         root?.let { runCatching { windowManager?.removeView(it) } }
         root = null
         super.onDestroy()
@@ -113,6 +120,7 @@ class OverlayService : Service(), RecognitionListener {
                     NotificationManager.IMPORTANCE_LOW
                 )
                 channel.setShowBadge(false)
+                channel.setSound(null, null)
                 manager.createNotificationChannel(channel)
             }
         }
@@ -142,6 +150,23 @@ class OverlayService : Service(), RecognitionListener {
             startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         } else {
             startForeground(NOTIF_ID, notification)
+        }
+    }
+
+    // ------------------------------------------------------------ sound muting
+
+    /**
+     * The speech service plays a chime when it starts and stops. Android has
+     * no switch for it, so the streams it uses are muted while we listen and
+     * restored afterwards.
+     */
+    private fun muteSystemSounds(mute: Boolean) {
+        val manager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        @Suppress("DEPRECATION")
+        runCatching {
+            manager.setStreamMute(AudioManager.STREAM_MUSIC, mute)
+            manager.setStreamMute(AudioManager.STREAM_SYSTEM, mute)
+            manager.setStreamMute(AudioManager.STREAM_NOTIFICATION, mute)
         }
     }
 
@@ -239,9 +264,15 @@ class OverlayService : Service(), RecognitionListener {
             return
         }
         spoken.setLength(0)
-        sessionActive = true
-        userStopped = false
         restarts = 0
+        userStopped = false
+        sessionActive = true
+
+        // Read the field once, so the preview can be rebuilt from a known base.
+        baseText = FreeFlowAccessibilityService.focusedText()
+        liveInField = baseText != null
+
+        muteSystemSounds(true)
         listening = true
         updateMic()
         showStatus(getString(R.string.status_listening))
@@ -266,7 +297,6 @@ class OverlayService : Service(), RecognitionListener {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-            // Ask the recogniser to wait longer before deciding you stopped.
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1000L)
@@ -274,13 +304,11 @@ class OverlayService : Service(), RecognitionListener {
         val started = runCatching { recognizer?.startListening(intent) }.isSuccess
         if (!started) {
             listening = false
-            sessionActive = false
             updateMic()
             showStatus(getString(R.string.err_generic), 3000)
         }
     }
 
-    /** The recogniser stopped on its own; keep going if the user did not. */
     private fun continueListening() {
         if (restarts >= MAX_RESTARTS) {
             endSession()
@@ -289,7 +317,7 @@ class OverlayService : Service(), RecognitionListener {
         restarts++
         listening = true
         updateMic()
-        showStatus(if (spoken.isEmpty()) getString(R.string.status_listening) else spoken.toString())
+        if (spoken.isEmpty()) showStatus(getString(R.string.status_listening))
         handler.postDelayed({
             if (sessionActive && !userStopped) launchRecognizer()
         }, RESTART_DELAY_MS)
@@ -300,53 +328,67 @@ class OverlayService : Service(), RecognitionListener {
         handler.removeCallbacksAndMessages(null)
         listening = false
         updateMic()
-        showStatus(if (spoken.isEmpty()) getString(R.string.status_processing) else spoken.toString())
+        if (spoken.isEmpty()) showStatus(getString(R.string.status_processing))
         runCatching { recognizer?.stopListening() }
-        // Give the recogniser a moment to hand over the last phrase, then
-        // insert the whole session as one block. If it never calls back, this
-        // timer does the insert instead.
         handler.postDelayed({ endSession() }, STOP_GRACE_MS)
     }
 
     private fun appendSpoken(text: String) {
         val piece = text.trim()
         if (piece.isEmpty()) return
-        if (spoken.isEmpty()) {
-            spoken.append(piece)
-        } else {
-            spoken.append(' ').append(piece)
+        if (spoken.isEmpty()) spoken.append(piece) else spoken.append(' ').append(piece)
+    }
+
+    /** Field text as it should look with [preview] appended to what was there. */
+    private fun composed(preview: String): String {
+        val base = baseText.orEmpty().trimEnd()
+        val piece = preview.trim()
+        return when {
+            piece.isEmpty() -> base
+            base.isEmpty() -> piece
+            else -> "$base $piece"
         }
     }
 
-    /** Inserts whatever has been recognised since the last insert. */
-    private fun deliverSegment() {
-        val text = spoken.toString().trim()
-        spoken.setLength(0)
-        if (text.isEmpty()) return
-        // Guard against the recogniser firing the same phrase twice, but let
-        // a deliberate repeat ("hello ... hello") through.
-        if (text == lastInserted && System.currentTimeMillis() - lastInsertedAt < 1500L) return
-        lastInserted = text
-        lastInsertedAt = System.currentTimeMillis()
-        if (FreeFlowAccessibilityService.insertText(text)) {
-            showStatus(getString(R.string.status_inserted_short), 1200)
-            return
-        }
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
-        showStatus(getString(R.string.status_copied), 4000)
+    /** Writes the running preview into the field itself. */
+    private fun renderPreview(preview: String): Boolean {
+        if (!liveInField) return false
+        val ok = FreeFlowAccessibilityService.setFocusedText(composed(preview))
+        if (!ok) liveInField = false
+        return ok
     }
 
     private fun endSession() {
         handler.removeCallbacksAndMessages(null)
-        val hadText = spoken.isNotEmpty()
-        deliverSegment()
         sessionActive = false
         listening = false
         userStopped = false
-        lastInserted = ""
         updateMic()
-        if (!hadText) showStatus(getString(R.string.status_nothing), 2000)
+        muteSystemSounds(false)
+
+        val text = spoken.toString().trim()
+        spoken.setLength(0)
+        if (text.isEmpty()) {
+            showStatus(getString(R.string.status_nothing), 2000)
+            baseText = null
+            liveInField = false
+            return
+        }
+
+        // The preview already put the words in the field; make sure the final
+        // text is exactly what was spoken, then stop touching it.
+        if (liveInField && FreeFlowAccessibilityService.setFocusedText(composed(text))) {
+            showStatus(getString(R.string.status_inserted_short), 1200)
+        } else if (FreeFlowAccessibilityService.insertText(text)) {
+            showStatus(getString(R.string.status_inserted_short), 1200)
+        } else {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
+            showStatus(getString(R.string.status_copied), 4000)
+        }
+
+        baseText = null
+        liveInField = false
     }
 
     // ------------------------------------------------------- RecognitionListener
@@ -362,35 +404,34 @@ class OverlayService : Service(), RecognitionListener {
     override fun onEndOfSpeech() = Unit
 
     override fun onError(error: Int) {
-        // Silence and no-match are not failures: the user simply has not
-        // finished talking. Keep the session alive.
-        if (!userStopped && (error == SpeechRecognizer.ERROR_NO_MATCH ||
-                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
-        ) {
-            continueListening()
-            return
-        }
         if (userStopped) {
             endSession()
             return
+        }
+        // Everything except a hard failure is just the recogniser pausing
+        // between phrases. ERROR_CLIENT in particular fires when a restart
+        // races the previous session, and used to end the session early.
+        when (error) {
+            SpeechRecognizer.ERROR_NO_MATCH,
+            SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
+            SpeechRecognizer.ERROR_CLIENT,
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                continueListening()
+                return
+            }
+            else -> Unit
         }
         listening = false
         updateMic()
         val message = when (error) {
             SpeechRecognizer.ERROR_AUDIO -> R.string.err_audio
-            SpeechRecognizer.ERROR_CLIENT -> R.string.err_client
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.err_need_mic
             SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> R.string.err_network
-            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> R.string.err_busy
             SpeechRecognizer.ERROR_SERVER -> R.string.err_server
             else -> R.string.err_generic
         }
         showStatus(getString(message), 4000)
-        if (spoken.isNotEmpty()) {
-            deliverSegment()
-        } else {
-            sessionActive = false
-        }
+        endSession()
     }
 
     override fun onResults(results: Bundle?) {
@@ -399,23 +440,22 @@ class OverlayService : Service(), RecognitionListener {
             ?.firstOrNull()
             .orEmpty()
         appendSpoken(text)
-        // Hold everything until the user taps stop: one block of text, one
-        // insert, no fragments landing while they are still thinking.
         if (userStopped) {
             endSession()
-        } else {
-            continueListening()
+            return
         }
+        renderPreview(spoken.toString())
+        continueListening()
     }
 
     override fun onPartialResults(partialResults: Bundle?) {
-        val text = partialResults
+        val partial = partialResults
             ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
             ?.firstOrNull()
             .orEmpty()
-        if (text.isEmpty()) return
-        val preview = if (spoken.isEmpty()) text else spoken.toString() + " " + text
-        showStatus(preview)
+        if (partial.isEmpty()) return
+        val preview = if (spoken.isEmpty()) partial else spoken.toString() + " " + partial
+        if (!renderPreview(preview)) showStatus(preview)
     }
 
     override fun onEvent(eventType: Int, params: Bundle?) = Unit

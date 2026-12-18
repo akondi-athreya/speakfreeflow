@@ -24,6 +24,18 @@ class FreeFlowAccessibilityService : AccessibilityService() {
 
         fun insertText(text: String): Boolean = instance?.insert(text) ?: false
 
+        /** Current text of the focused editable field, or null if unreadable. */
+        fun focusedText(): String? = instance?.focusedNode()?.text?.toString()
+
+        /** Replaces the focused field's text. Used for the live preview. */
+        fun setFocusedText(text: String): Boolean {
+            val node = instance?.focusedNode() ?: return false
+            val args = Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+            }
+            return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        }
+
         fun isEnabled(context: Context): Boolean {
             val enabled = android.provider.Settings.Secure.getString(
                 context.contentResolver,
@@ -45,6 +57,11 @@ class FreeFlowAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
 
     override fun onInterrupt() = Unit
+
+    private fun focusedNode(): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        return root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findEditable(root)
+    }
 
     private fun insert(text: String): Boolean {
         val root = rootInActiveWindow ?: return false
