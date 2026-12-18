@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.freeflow.voiceime.SettingsActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype
+        android:imeSubtypeLocale="en_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_en_in" />
+    <subtype
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_en_us" />
+    <subtype
+        android:imeSubtypeLocale="hi_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_hi_in" />
+    <subtype
+        android:imeSubtypeLocale="ta_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_ta_in" />
+    <subtype
+        android:imeSubtypeLocale="te_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_te_in" />
+    <subtype
+        android:imeSubtypeLocale="kn_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_kn_in" />
+    <subtype
+        android:imeSubtypeLocale="ml_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_ml_in" />
+    <subtype
+        android:imeSubtypeLocale="bn_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_bn_in" />
+    <subtype
+        android:imeSubtypeLocale="mr_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_mr_in" />
+    <subtype
+        android:imeSubtypeLocale="gu_IN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_gu_in" />
+</input-method>

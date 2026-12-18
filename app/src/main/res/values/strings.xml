@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeFlow</string>
+    <string name="ime_name">FreeFlow Voice Keyboard</string>
+    <string name="settings_title">FreeFlow settings</string>
+
+    <string name="subtype_en_in">English (India)</string>
+    <string name="subtype_en_us">English (US)</string>
+    <string name="subtype_hi_in">Hindi</string>
+    <string name="subtype_ta_in">Tamil</string>
+    <string name="subtype_te_in">Telugu</string>
+    <string name="subtype_kn_in">Kannada</string>
+    <string name="subtype_ml_in">Malayalam</string>
+    <string name="subtype_bn_in">Bengali</string>
+    <string name="subtype_mr_in">Marathi</string>
+    <string name="subtype_gu_in">Gujarati</string>
+
+    <!-- keyboard -->
+    <string name="status_idle">Tap the mic and speak</string>
+    <string name="status_listening">Listening… tap again to stop</string>
+    <string name="status_processing">Finishing…</string>
+    <string name="status_inserted">Inserted: %1$s</string>
+    <string name="status_nothing">Didn\'t catch that. Tap the mic and try again.</string>
+    <string name="key_space">space</string>
+    <string name="key_del">del</string>
+    <string name="key_enter">enter</string>
+    <string name="key_hide">hide</string>
+    <string name="key_abc">ABC</string>
+    <string name="key_voice">Voice</string>
+    <string name="btn_settings">Settings</string>
+    <string name="mic_description">Start or stop dictation</string>
+
+    <!-- errors -->
+    <string name="err_no_recognizer">No speech service on this phone. Install or enable Google speech services, then try again.</string>
+    <string name="err_need_mic">Microphone permission is off. Open FreeFlow and tap "Allow microphone".</string>
+    <string name="err_audio">Audio error. Check that no other app is using the microphone.</string>
+    <string name="err_client">Dictation cancelled.</string>
+    <string name="err_network">Network error. Speech recognition needs a connection unless offline speech is installed.</string>
+    <string name="err_no_match">Didn\'t catch that. Tap the mic and speak again.</string>
+    <string name="err_busy">Speech service is busy. Try again in a moment.</string>
+    <string name="err_server">Speech server error. Try again.</string>
+    <string name="err_speech_timeout">No speech heard. Tap the mic and start speaking.</string>
+    <string name="err_generic">Speech recognition failed. Try again.</string>
+
+    <!-- onboarding -->
+    <string name="onboard_title">FreeFlow</string>
+    <string name="onboard_subtitle">Free dictation keyboard. Speak, and your words are typed into any app — WhatsApp, Gmail, notes, search.</string>
+    <string name="step1_title">1. Allow microphone</string>
+    <string name="step1_body">FreeFlow needs the microphone to hear you. Nothing is recorded to disk.</string>
+    <string name="step1_button">Allow microphone</string>
+    <string name="step2_title">2. Turn on the keyboard</string>
+    <string name="step2_body">Enable "FreeFlow Voice Keyboard" in the system keyboard list.</string>
+    <string name="step2_button">Open keyboard settings</string>
+    <string name="step3_title">3. Select FreeFlow as your keyboard</string>
+    <string name="step3_body">Pick FreeFlow from the keyboard picker. Then tap the mic in any text field and talk.</string>
+    <string name="step3_button">Choose keyboard</string>
+    <string name="open_settings">Keyboard settings</string>
+    <string name="status_ok">Done</string>
+    <string name="status_todo">Not done yet</string>
+    <string name="footer_note">Uses your phone\'s built-in speech recognition. No account, no API key, no subscription. Recognition may run in the cloud depending on your phone\'s speech service.</string>
+    <string name="settings_language">Dictation language</string>
+    <string name="settings_language_hint">Use the language you speak. Your phone needs that language\'s speech pack installed.</string>
+    <string name="settings_auto_space">Add a space after dictated text</string>
+    <string name="settings_live_preview">Show words in the field while I speak</string>
+    <string name="settings_continuous">Keep listening after each sentence</string>
+    <string name="done">Done</string>
+</resources>

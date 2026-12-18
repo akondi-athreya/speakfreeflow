@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#4F46E5</color>
+    <color name="brand_dark">#3730A3</color>
+    <color name="brand_soft">#EEF0FF</color>
+    <color name="recording">#DC2626</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="key_bg">#F1F2F6</color>
+    <color name="key_text">#1F2430</color>
+    <color name="muted">#6B7280</color>
+    <color name="divider">#E5E7EB</color>
+</resources>

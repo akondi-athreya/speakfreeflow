@@ -1,0 +1,72 @@
+package com.freeflow.voiceime
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.Spinner
+
+class SettingsActivity : Activity() {
+
+    private val languages = listOf(
+        "English (India)" to "en-IN",
+        "English (US)" to "en-US",
+        "Hindi / हिन्दी" to "hi-IN",
+        "Tamil / தமிழ்" to "ta-IN",
+        "Telugu / తెలుగు" to "te-IN",
+        "Kannada / ಕನ್ನಡ" to "kn-IN",
+        "Malayalam / മലയാളം" to "ml-IN",
+        "Marathi / मराठी" to "mr-IN",
+        "Bengali / বাংলা" to "bn-IN",
+        "Gujarati / ગુજરાતી" to "gu-IN",
+        "Punjabi / ਪੰਜਾਬੀ" to "pa-IN",
+        "Urdu / اردو" to "ur-IN"
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+
+        val spinner = findViewById<Spinner>(R.id.lang_spinner)
+        val labels = languages.map { it.first }
+        spinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_item, labels
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        val current = Prefs.language(this)
+        val index = languages.indexOfFirst { it.second == current }.coerceAtLeast(0)
+        spinner.setSelection(index)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?, view: View?, position: Int, id: Long
+            ) {
+                Prefs.setLanguage(this@SettingsActivity, languages[position].second)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val autoSpace = findViewById<CheckBox>(R.id.check_auto_space)
+        autoSpace.isChecked = Prefs.autoSpace(this)
+        autoSpace.setOnCheckedChangeListener { _, checked ->
+            Prefs.setAutoSpace(this, checked)
+        }
+
+        val livePreview = findViewById<CheckBox>(R.id.check_live_preview)
+        livePreview.isChecked = Prefs.livePreview(this)
+        livePreview.setOnCheckedChangeListener { _, checked ->
+            Prefs.setLivePreview(this, checked)
+        }
+
+        val continuous = findViewById<CheckBox>(R.id.check_continuous)
+        continuous.isChecked = Prefs.continuous(this)
+        continuous.setOnCheckedChangeListener { _, checked ->
+            Prefs.setContinuous(this, checked)
+        }
+
+        findViewById<View>(R.id.btn_done).setOnClickListener { finish() }
+    }
+}
