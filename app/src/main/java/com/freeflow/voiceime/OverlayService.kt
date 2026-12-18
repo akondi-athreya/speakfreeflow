@@ -6,8 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -382,9 +380,7 @@ class OverlayService : Service(), RecognitionListener {
         } else if (FreeFlowAccessibilityService.insertText(text)) {
             showStatus(getString(R.string.status_inserted_short), 1200)
         } else {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
-            showStatus(getString(R.string.status_copied), 4000)
+            showStatus(getString(R.string.err_cannot_insert), 4000)
         }
 
         baseText = null

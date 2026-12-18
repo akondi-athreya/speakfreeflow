@@ -1,8 +1,6 @@
 package com.freeflow.voiceime
 
 import android.accessibilityservice.AccessibilityService
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
@@ -63,11 +61,9 @@ class FreeFlowAccessibilityService : AccessibilityService() {
 
         /** Replaces the focused field's text. Used for the live preview. */
         fun setFocusedText(text: String): Boolean {
-            val node = instance?.focusedNode() ?: return false
-            val args = Bundle().apply {
-                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
-            }
-            return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            val service = instance ?: return false
+            val node = service.focusedNode() ?: return false
+            return service.setText(node, text)
         }
 
         fun isEnabled(context: Context): Boolean {
@@ -94,31 +90,36 @@ class FreeFlowAccessibilityService : AccessibilityService() {
 
     private fun focusedNode(): AccessibilityNodeInfo? {
         val root = rootInActiveWindow ?: return null
-        return root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findEditable(root)
+        val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findEditable(root)
+        // Never dictate into a password field, and never read one back.
+        if (node != null && node.isPassword) return null
+        return node
     }
 
+    /**
+     * Writes straight into the field. No clipboard, so nothing is copied and
+     * no "copied" toast appears; the text only ever goes where the caret is.
+     */
     private fun insert(text: String): Boolean {
-        val root = rootInActiveWindow ?: return false
-        val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            ?: findEditable(root)
-            ?: return false
-
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
-
-        // Preferred: paste at the cursor so a draft in the field survives.
-        runCatching { node.performAction(AccessibilityNodeInfo.ACTION_FOCUS) }
-        if (node.performAction(AccessibilityNodeInfo.ACTION_PASTE)) return true
-
-        // Fallback: rewrite the field with the old text plus the new.
-        val existing = node.text?.toString().orEmpty()
+        val node = focusedNode() ?: return false
+        val existing = readableText(node).trimEnd()
         val combined = when {
             existing.isEmpty() -> text
             existing.endsWith(" ") || existing.endsWith("\n") -> existing + text
             else -> "$existing $text"
         }
+        return setText(node, combined)
+    }
+
+    private fun readableText(node: AccessibilityNodeInfo): String {
+        val raw = node.text?.toString().orEmpty()
+        if (raw.isBlank()) return ""
+        return if (isShowingPlaceholder(node, raw)) "" else raw
+    }
+
+    private fun setText(node: AccessibilityNodeInfo, value: String): Boolean {
         val args = Bundle().apply {
-            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, combined)
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
         }
         return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }

@@ -53,7 +53,7 @@
     <string name="status_processing">Finishing…</string>
     <string name="status_nothing">Didn\'t catch that</string>
     <string name="status_inserted_short">Inserted</string>
-    <string name="status_copied">Copied — long-press the field and paste</string>
+    <string name="err_cannot_insert">This box would not accept the text. Tap inside it and try again.</string>
     <string name="mic_description">Start or stop dictation</string>
 
     <!-- keyboard -->

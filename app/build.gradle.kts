@@ -11,9 +11,9 @@ android {
         applicationId = "com.freeflow.voiceime"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.5.2"
-        buildConfigField("String", "BUILD_STAMP", "\"1.5.2 (2026-12-18)\"")
+        versionCode = 9
+        versionName = "1.5.3"
+        buildConfigField("String", "BUILD_STAMP", "\"1.5.3 (2026-12-18)\"")
     }
 
     buildFeatures {
