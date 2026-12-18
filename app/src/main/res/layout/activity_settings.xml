@@ -74,6 +74,13 @@
             android:text="@string/settings_live_preview" />
 
         <CheckBox
+            android:id="@+id/check_transliterate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_transliterate" />
+
+        <CheckBox
             android:id="@+id/check_live_in_field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

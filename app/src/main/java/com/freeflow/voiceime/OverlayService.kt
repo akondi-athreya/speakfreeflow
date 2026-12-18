@@ -315,7 +315,10 @@ class OverlayService : Service(), RecognitionListener {
                     if (failure != null) {
                         showStatus(getString(R.string.err_model, failure.take(80)), 6000)
                     } else {
-                        showStatus(getString(R.string.status_nothing), 2500)
+                        showStatus(
+                            getString(R.string.status_nothing_heard, recorder.lastSeconds),
+                            3500
+                        )
                     }
                 } else {
                     insertAndReport(text)

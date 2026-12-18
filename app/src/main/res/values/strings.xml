@@ -51,6 +51,7 @@
     <string name="notif_running">Floating mic is on</string>
     <string name="status_listening">Listening… tap to stop</string>
     <string name="status_processing">Finishing…</string>
+    <string name="status_nothing_heard">No words recognised from %1$.1f s of audio</string>
     <string name="status_nothing">Didn\'t catch that</string>
     <string name="status_inserted_short">Inserted</string>
     <string name="status_transcribing">Transcribing on device…</string>
@@ -90,10 +91,11 @@
     <string name="settings_auto_space">Add a space after dictated text</string>
     <string name="settings_live_preview">Show words in the field while I speak</string>
     <string name="settings_continuous">Keep listening after each sentence</string>
+    <string name="settings_transliterate">Write Telugu in Latin letters (ఎలా ఉన్నావు → ela unnavu)</string>
     <string name="settings_live_in_field">Show words in the text box as I speak (turn off if a box shows its placeholder as text)</string>
     <string name="models_title">Speech models</string>
     <string name="models_open">Telugu and other models</string>
-    <string name="models_intro">The English model is built in and always available. Telugu needs a multilingual model, downloaded once over Wi-Fi.</string>
+    <string name="models_intro">The English model is built in and always available.\n\nFor Telugu, the most accurate option is your phone\'s own speech service: set Speech engine to "This phone\'s speech service" and Dictation language to Telugu. FreeFlow converts the Telugu it returns into Latin letters (ఎలా ఉన్నావు becomes "ela unnavu").\n\nThe downloadable model below works without a connection, but its Telugu spelling is rough.</string>
     <string name="models_no_space">Not enough space. This needs about %1$d MB free, you have %2$d MB.</string>
     <string name="models_downloading">Downloading…</string>
     <string name="download_channel">Model download</string>

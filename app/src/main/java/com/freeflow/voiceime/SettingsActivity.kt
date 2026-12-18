@@ -85,6 +85,12 @@ class SettingsActivity : Activity() {
             Prefs.setLivePreview(this, checked)
         }
 
+        val transliterate = findViewById<CheckBox>(R.id.check_transliterate)
+        transliterate.isChecked = Prefs.transliterate(this)
+        transliterate.setOnCheckedChangeListener { _, checked ->
+            Prefs.setTransliterate(this, checked)
+        }
+
         val liveInField = findViewById<CheckBox>(R.id.check_live_in_field)
         liveInField.isChecked = Prefs.liveInField(this)
         liveInField.setOnCheckedChangeListener { _, checked ->

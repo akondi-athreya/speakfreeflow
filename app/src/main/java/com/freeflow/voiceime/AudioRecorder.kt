@@ -28,32 +28,41 @@ class AudioRecorder(private val sampleRate: Int = 16000) {
         )
         if (minBuffer <= 0) return false
 
-        val recorder = try {
-            AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                sampleRate,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                minBuffer * 4
-            )
-        } catch (e: Exception) {
-            return false
+        // VOICE_RECOGNITION is tuned for speech, but a few phones refuse it.
+        val sources = intArrayOf(
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
+            MediaRecorder.AudioSource.MIC
+        )
+        var recorder: AudioRecord? = null
+        for (source in sources) {
+            val candidate = try {
+                AudioRecord(
+                    source,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    minBuffer * 4
+                )
+            } catch (e: Exception) {
+                null
+            }
+            if (candidate != null && candidate.state == AudioRecord.STATE_INITIALIZED) {
+                recorder = candidate
+                break
+            }
+            runCatching { candidate?.release() }
         }
-
-        if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-            recorder.release()
-            return false
-        }
+        val record = recorder ?: return false
 
         synchronized(chunks) { chunks.clear() }
-        record = recorder
+        this.record = record
         running = true
         return try {
-            recorder.startRecording()
+            record.startRecording()
             thread = Thread {
                 val buffer = ShortArray(minBuffer)
                 while (running) {
-                    val read = recorder.read(buffer, 0, buffer.size)
+                    val read = record.read(buffer, 0, buffer.size)
                     if (read > 0) {
                         synchronized(chunks) { chunks.add(buffer.copyOf(read)) }
                     }
@@ -62,8 +71,8 @@ class AudioRecorder(private val sampleRate: Int = 16000) {
             true
         } catch (e: Exception) {
             running = false
-            recorder.release()
-            record = null
+            record.release()
+            this.record = null
             false
         }
     }
@@ -94,8 +103,13 @@ class AudioRecorder(private val sampleRate: Int = 16000) {
 
         val out = FloatArray(samples.size)
         for (i in samples.indices) out[i] = samples[i] / 32768.0f
+        lastSeconds = out.size / sampleRate.toFloat()
         return out
     }
+
+    /** Seconds captured in the last session, for diagnostics. */
+    var lastSeconds: Float = 0f
+        private set
 
     fun cancel() {
         running = false

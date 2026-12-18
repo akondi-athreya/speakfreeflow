@@ -30,25 +30,15 @@ object ModelCatalog {
     val WHISPER_BASE = ModelSpec(
         id = "whisper-base",
         label = "Telugu + 99 languages — Whisper Base",
-        detail = "197 MB download, about 155 MB on disk. Verified working for Telugu.",
+        detail = "197 MB download, about 155 MB on disk. Rough for Telugu: it gets " +
+            "the words but mangles the spelling. Best used for Hindi or other languages.",
         url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2",
         approxMb = 197,
         languages = "Telugu, Hindi, English and 96 more",
         bundled = false,
     )
 
-    val WHISPER_SMALL = ModelSpec(
-        id = "whisper-small",
-        label = "Telugu + 99 languages — Whisper Small",
-        detail = "609 MB download, needs about 1 GB of free RAM while it runs. " +
-            "Untested on this build — try it only if Base is not accurate enough.",
-        url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2",
-        approxMb = 609,
-        languages = "Telugu, Hindi, English and 96 more",
-        bundled = false,
-    )
-
-    val all = listOf(MOONSHINE, WHISPER_BASE, WHISPER_SMALL)
+    val all = listOf(MOONSHINE, WHISPER_BASE)
 
     fun byId(id: String): ModelSpec = all.firstOrNull { it.id == id } ?: MOONSHINE
 
