@@ -12,9 +12,9 @@ import android.view.accessibility.AccessibilityNodeInfo
  * Types text into whatever field currently has input focus.
  *
  * Android gives no API for one app to write into another app's text field, so
- * this uses the Accessibility framework: find the focused editable node, then
- * either replace its text (ACTION_SET_TEXT) or paste the clipboard into it.
- * It only ever writes; it never reads screen content back out.
+ * this uses the Accessibility framework. Pasting is preferred because it
+ * inserts at the cursor and leaves existing text alone; replacing the field
+ * is only a fallback. It only ever writes; it never reads screen content out.
  */
 class FreeFlowAccessibilityService : AccessibilityService() {
 
@@ -22,21 +22,14 @@ class FreeFlowAccessibilityService : AccessibilityService() {
         @Volatile
         private var instance: FreeFlowAccessibilityService? = null
 
-        fun isConnected(): Boolean = instance != null
-
-        /** Returns true if the text was inserted into a focused field. */
-        fun insertText(text: String): Boolean {
-            val service = instance ?: return false
-            return service.insert(text)
-        }
+        fun insertText(text: String): Boolean = instance?.insert(text) ?: false
 
         fun isEnabled(context: Context): Boolean {
-            val expected = "freeflowaccessibilityservice"
             val enabled = android.provider.Settings.Secure.getString(
                 context.contentResolver,
                 android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
             ).orEmpty()
-            return enabled.lowercase().contains(expected)
+            return enabled.lowercase().contains("freeflowaccessibilityservice")
         }
     }
 
@@ -59,22 +52,24 @@ class FreeFlowAccessibilityService : AccessibilityService() {
             ?: findEditable(root)
             ?: return false
 
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
+
+        // Preferred: paste at the cursor so a draft in the field survives.
+        runCatching { node.performAction(AccessibilityNodeInfo.ACTION_FOCUS) }
+        if (node.performAction(AccessibilityNodeInfo.ACTION_PASTE)) return true
+
+        // Fallback: rewrite the field with the old text plus the new.
         val existing = node.text?.toString().orEmpty()
         val combined = when {
             existing.isEmpty() -> text
             existing.endsWith(" ") || existing.endsWith("\n") -> existing + text
             else -> "$existing $text"
         }
-
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, combined)
         }
-        if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return true
-
-        // Some editors refuse ACTION_SET_TEXT but accept a paste.
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("FreeFlow", text))
-        return node.performAction(AccessibilityNodeInfo.ACTION_PASTE)
+        return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
     private fun findEditable(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {

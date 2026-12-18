@@ -9,10 +9,17 @@ object Prefs {
     private const val KEY_AUTO_SPACE = "auto_space"
     private const val KEY_LIVE_PREVIEW = "live_preview"
     private const val KEY_CONTINUOUS = "continuous"
+    private const val KEY_BUBBLE_X = "bubble_x"
+    private const val KEY_BUBBLE_Y = "bubble_y"
+
+    /** "auto" lets the recogniser pick the language, which is the only way
+     *  code-mixed speech (English words inside Telugu) survives. */
+    const val LANGUAGE_AUTO = "auto"
 
     private fun sp(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun language(c: Context): String = sp(c).getString(KEY_LANGUAGE, "en-IN") ?: "en-IN"
+    fun language(c: Context): String =
+        sp(c).getString(KEY_LANGUAGE, LANGUAGE_AUTO) ?: LANGUAGE_AUTO
 
     fun setLanguage(c: Context, tag: String) =
         sp(c).edit().putString(KEY_LANGUAGE, tag).apply()
@@ -31,4 +38,11 @@ object Prefs {
 
     fun setContinuous(c: Context, value: Boolean) =
         sp(c).edit().putBoolean(KEY_CONTINUOUS, value).apply()
+
+    fun bubbleX(c: Context): Int = sp(c).getInt(KEY_BUBBLE_X, 24)
+
+    fun bubbleY(c: Context): Int = sp(c).getInt(KEY_BUBBLE_Y, 340)
+
+    fun setBubblePosition(c: Context, x: Int, y: Int) =
+        sp(c).edit().putInt(KEY_BUBBLE_X, x).putInt(KEY_BUBBLE_Y, y).apply()
 }

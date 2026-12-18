@@ -42,6 +42,19 @@ bundled open-source model (sherpa-onnx + Whisper) without touching the bubble.
 Step 3 is the one that surprises people. It is how Android lets an app type
 into another app. FreeFlow only writes text; it never reads screen content.
 
+## Known limits
+
+- **Code-mixed speech (Tenglish).** Choosing "Auto-detect" lets the recogniser
+  handle English words inside Telugu, but the phone's own speech service
+  decides the script. Telugu speech often comes back in Telugu script, not
+  Latin letters. Fixing that properly needs the on-device model plus
+  transliteration, which is on the roadmap.
+- **Insertion varies by app.** Pasting works in most editors. Some WebView and
+  Flutter fields refuse both paste and set-text; there FreeFlow copies to the
+  clipboard and tells you.
+- **Build environment.** Not every phone's recogniser honours the
+  "wait longer before ending" extras; FreeFlow restarts listening instead.
+
 ## Build
 
 Requirements: JDK 17 and the Android SDK (platform 34, build-tools 34.0.0).

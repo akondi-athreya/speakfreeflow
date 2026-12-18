@@ -11,6 +11,7 @@ import android.widget.Spinner
 class SettingsActivity : Activity() {
 
     private val languages = listOf(
+        "Auto-detect (English + Telugu, code-mixed)" to Prefs.LANGUAGE_AUTO,
         "English (India)" to "en-IN",
         "English (US)" to "en-US",
         "Hindi / हिन्दी" to "hi-IN",
