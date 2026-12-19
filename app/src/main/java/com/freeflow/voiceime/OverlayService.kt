@@ -512,11 +512,24 @@ class OverlayService : Service(), RecognitionListener {
         }
         if (liveInField && FreeFlowAccessibilityService.setFocusedText(composed(text))) {
             showStatus(getString(R.string.status_inserted_short), 1200)
-        } else if (FreeFlowAccessibilityService.insertText(text)) {
-            showStatus(getString(R.string.status_inserted_short), 1200)
-        } else {
-            showStatus(getString(R.string.err_cannot_insert), 4000)
+            return
         }
+        if (FreeFlowAccessibilityService.insertText(text)) {
+            showStatus(getString(R.string.status_inserted_short), 1200)
+            return
+        }
+        // The live preview may already have written the words; that counts.
+        if (FreeFlowAccessibilityService.containsFocusedText(text)) {
+            showStatus(getString(R.string.status_inserted_short), 1200)
+            return
+        }
+        showStatus(
+            getString(
+                if (FreeFlowAccessibilityService.hasFocusedField()) R.string.err_cannot_insert
+                else R.string.err_no_field
+            ),
+            4000
+        )
     }
 
     // ------------------------------------------------------- RecognitionListener

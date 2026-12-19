@@ -59,6 +59,17 @@ class FreeFlowAccessibilityService : AccessibilityService() {
             return false
         }
 
+        /** True when any editable field can be found right now. */
+        fun hasFocusedField(): Boolean = instance?.focusedNode() != null
+
+        /** True when the field already holds this text, e.g. from the preview. */
+        fun containsFocusedText(text: String): Boolean {
+            val service = instance ?: return false
+            val node = service.focusedNode() ?: return false
+            val current = node.text?.toString().orEmpty()
+            return text.isNotBlank() && current.contains(text.trim())
+        }
+
         /** Replaces the focused field's text. Used for the live preview. */
         fun setFocusedText(text: String): Boolean {
             val service = instance ?: return false
@@ -88,11 +99,28 @@ class FreeFlowAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    /**
+     * Finds the field the user is typing in.
+     *
+     * Tapping the floating bubble can make our own overlay the active window,
+     * which is why a plain rootInActiveWindow lookup reported "no field" at the
+     * moment the user stopped talking. So: try the active window, then every
+     * other interactive window except ours.
+     */
     private fun focusedNode(): AccessibilityNodeInfo? {
-        val root = rootInActiveWindow ?: return null
+        rootInActiveWindow?.let { editableIn(it) }?.let { return it }
+        for (window in windows) {
+            val root = window.root ?: continue
+            if (root.packageName == packageName) continue
+            editableIn(root)?.let { return it }
+        }
+        return null
+    }
+
+    private fun editableIn(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findEditable(root)
         // Never dictate into a password field, and never read one back.
-        if (node != null && node.isPassword) return null
+        if (node == null || node.isPassword) return null
         return node
     }
 
